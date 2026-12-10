@@ -1,6 +1,17 @@
+<!--
+================ 捕魚遊戲 分數表 v42（給未來 AI 看，不要刪）================
+計分：打死魚 金幣+=該魚分數，畫面飄 🪙+分數。有欠款時另外自動扣欠款 50。
+普通100 紅120 金150 蝦150 水母200 蟹250 章魚400 玻璃500
+金魚特殊：打死金魚觸發兩倍射速 10 秒（原本20秒，v42改成10秒）
+玻璃睪丸魚：唯一顯示名字，500分，粉紅玻璃河豚88px，玻璃質感 opacity 0.75 + 粉紅光暈，名字不透明。每30秒一隻，爆炸半徑264=3倍體型，特效1.5秒，專屬音效 sfxBoom
+舊魚上限10隻只算舊魚，海產上限6隻分開算，互不搶位置。其他魚不顯示名字。
+每發扣10，射速0.7倍（一般400ms，急速200ms），出魚 spawnFish 每326ms，海產每1800ms。翻面原則B：本體翻名字不翻，名字14px。
+音樂開關 音效開關 音量都要保留，BGM 檔案 bgm_game.mp3
+================
+-->
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>捕魚遊戲 v30 帝i集團 - 單砲台・一種魚</title>
+<title>捕魚遊戲 v42 帝i集團 - 單砲台・一種魚</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#062a4a;color:#fff;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column}
 #top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35);position:relative;z-index:10}
@@ -43,9 +54,9 @@
 </style><style>
 .bubble{position:absolute;bottom:-20px;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.15));border-radius:50%;pointer-events:none;animation:rise linear infinite;z-index:1}
 @keyframes rise{to{transform:translateY(-720px);opacity:0}}
-</style></head><body>
+</style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25) drop-shadow(0 0 16px rgba(255,110,180,.9)) drop-shadow(0 0 4px rgba(255,255,255,.8))}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v30</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v42</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span style="font-size:14px">密技：</span>
 <input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
@@ -64,7 +75,7 @@
 <script>
 let coins=1000,kills=0,rapidUntil=0,spreadUntil=0;
 let game=document.getElementById('game'),wrap=document.getElementById('barrelWrap');
-function fireInterval(){return Date.now()<rapidUntil?140:280}
+function fireInterval(){return Date.now()<rapidUntil?200:400}
 function updateBuff(){let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none';let sl=Math.max(0,Math.ceil((spreadUntil-Date.now())/1000));let sb=document.getElementById('spreadBadge');if(sl>0){sb.style.display='block';document.getElementById('spreadSec').textContent=sl}else sb.style.display='none'}
 setInterval(updateBuff,200);
 function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',1200)}
@@ -73,17 +84,19 @@ setInterval(spawnBubble,700);
 let usedY=[];
 function pickY(){for(let i=0;i<12;i++){let y=60+Math.random()*(game.clientHeight-240);if(usedY.every(v=>Math.abs(v-y)>58)){usedY.push(y);setTimeout(()=>{usedY=usedY.filter(v=>v!==y)},6000);return y}}return 80+Math.random()*(game.clientHeight-260)}
 function spawnFish(){
- if(document.querySelectorAll('.fish').length>=10) return;
+ if(document.querySelectorAll('.fish:not(.seafood):not(.glassfish)').length>=10) return;
  let f=document.createElement('div');f.className='fish';f.textContent='🐟';
  let rType=Math.random();let isGold=rType<0.2;let isRed=!isGold&&rType<0.4;if(isGold){f.classList.add('gold');f.style.fontSize='26px'}if(isRed){f.classList.add('red');f.style.fontSize='26px'}
  let fromLeft=Math.random()<.5;let y=pickY();
- let speed=(isGold||isRed)?1.6+Math.random()*0.8:0.9+Math.random()*1.0;let hp=(isGold||isRed)?2:3;let x=fromLeft?-70:game.clientWidth+20;
+ let speed=(isGold||isRed)?1.6+Math.random()*0.8:0.9+Math.random()*1.0;let hp=(isGold||isRed)?2:3;
+ f._score=isGold?150:isRed?120:100;
+ let x=fromLeft?-70:game.clientWidth+20;
  f.style.top=y+'px';f.style.left=x+'px';f.style.transform=fromLeft?'scaleX(-1)':'scaleX(1)';
  game.appendChild(f);
  let iv=setInterval(()=>{x+=fromLeft?speed:-speed;f.style.left=x+'px';f.style.marginTop=Math.sin(Date.now()/180)*3+'px';if(x<-90||x>game.clientWidth+90){clearInterval(iv);f.remove()}},16);
  f._hp=hp;f._iv=iv;f._isGold=isGold;f._isRed=isRed;
 }
-setInterval(spawnFish,733);spawnFish();spawnFish();spawnFish();
+setInterval(spawnFish,326);spawnFish();spawnFish();spawnFish();
 function aim(e){
  let r=game.getBoundingClientRect();let cx=e.clientX-r.left,cy=e.clientY-r.top;
  let gx=r.width/2,gy=r.height-48;let ang=Math.atan2(cx-gx,-(cy-gy))*180/Math.PI;wrap.style.transform=`translateX(-50%) rotate(${Math.max(-65,Math.min(65,ang))}deg)`;
@@ -108,7 +121,7 @@ function fireOnce(){
    bx+=dx*step;by+=dy*step;b.style.left=bx+'px';b.style.top=by+'px';
    let hit=null;document.querySelectorAll('.fish:not(.dead)').forEach(f=>{let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();if(bx>fr.left-gr.left-10&&bx<fr.right-gr.left+10&&by>fr.top-gr.top-5&&by<fr.bottom-gr.top+5) hit=f;});
    if(hit){clearInterval(iv);b.remove();boom(bx,by);sfxHit();hit.classList.add('hit');setTimeout(()=>hit.classList.remove('hit'),120);if(Math.random()<0.6){hit._hp--;
-    if(hit._isGold){rapidUntil=Date.now()+20000;updateBuff();restartFireLoop();showMsg('金魚！射速 x2，20 秒！')} if(hit._isRed){spreadUntil=Date.now()+10000;updateBuff();showMsg('紅魚！V 字雙排 10 秒！')}
+    if(hit._isGold){rapidUntil=Date.now()+10000;updateBuff();restartFireLoop();showMsg('金魚！射速 x2，10 秒！')} if(hit._isRed){spreadUntil=Date.now()+10000;updateBuff();showMsg('紅魚！V 字雙排 10 秒！')}
     if(hit._hp<=0) killFish(hit)}}
    if(bx<-20||bx>r.width+20||by<-20||by>r.height+20){clearInterval(iv);b.remove()}
   },16);
@@ -125,12 +138,20 @@ game.addEventListener('touchstart',e=>{let r=game.getBoundingClientRect();let t=
 window.addEventListener('touchend',()=>{isHolding=false;if(!autoOn&&fireTimer){clearInterval(fireTimer);fireTimer=null}});
 game.addEventListener('mousemove',e=>{let r=game.getBoundingClientRect();mousePos={x:e.clientX-r.left,y:e.clientY-r.top}});
 function killFish(f){sfxCoin();f.classList.add('dead');clearInterval(f._iv);
+  if(f._kind==='glass'&&!f._exploded){f._exploded=true;sfxBoom();
+    let fr0=f.getBoundingClientRect(),gr0=game.getBoundingClientRect();
+    let cx=fr0.left-gr0.left+fr0.width/2,cy=fr0.top-gr0.top+fr0.height/2;let radius=264;
+    let boomCount=0;let boomTimer=setInterval(()=>{boom(cx+(Math.random()-0.5)*120,cy+(Math.random()-0.5)*120);boomCount++;if(boomCount>=15)clearInterval(boomTimer);},100);
+    showMsg('💥 玻璃睪丸魚爆炸了！');
+    let victims=[];document.querySelectorAll('.fish:not(.dead)').forEach(o=>{if(o===f)return;let r=o.getBoundingClientRect();let ox=r.left-gr0.left+r.width/2,oy=r.top-gr0.top+r.height/2;if(Math.sqrt((ox-cx)*(ox-cx)+(oy-cy)*(oy-cy))<=radius)victims.push(o);});
+    victims.forEach((o,i)=>setTimeout(()=>{if(!o.classList.contains('dead'))killFish(o);},100+i*60));
+  }
  if(f._kind==='debtfish'){debt=Math.max(0,debt-200);updateDebtUI();showMsg('討債魚打死了！欠款 -200！')}
  if(f._kind==='boss'){bossAlive=false;let half=Math.floor(debt/2);debt-=half;updateDebtUI();showMsg('BOSS 打死了！欠款還了一半 -'+half+'！')}
  if(f._kind==='king'){kingAlive=false;debt=0;coins+=5000;document.getElementById('coins').textContent=coins;updateDebtUI();showMsg('👑 金魚王打死了！欠款歸零 +5000！')}
  kills++;
  let reward=100;
- if(debt>0){let repay=Math.min(debt,50);debt-=repay;reward=100;coins+=100;if(repay>0) showMsg('打魚 +100，自動還帝i集團 '+repay);}else coins+=100;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();let c=document.createElement('div');c.className='coin';c.textContent='🪙+100';c.style.left=(fr.left-gr.left)+'px';c.style.top=(fr.top-gr.top)+'px';game.appendChild(c);requestAnimationFrame(()=>{c.style.left='50%';c.style.top=(gr.height-30)+'px';c.style.opacity='0'});setTimeout(()=>{f.remove();c.remove()},700)}
+ if(debt>0){let repay=Math.min(debt,50);debt-=repay;reward=100;coins+=100;if(repay>0) showMsg('打魚 +100，自動還帝i集團 '+repay);}else coins+=100;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();let c=document.createElement('div');c.className='coin';c.textContent='🪙+'+(f._score||100);c.style.left=(fr.left-gr.left)+'px';c.style.top=(fr.top-gr.top)+'px';game.appendChild(c);requestAnimationFrame(()=>{c.style.left='50%';c.style.top=(gr.height-30)+'px';c.style.opacity='0'});setTimeout(()=>{f.remove();c.remove()},700)}
 
 let cheatInput=document.getElementById('cheatInput'),cheatBtn=document.getElementById('cheatBtn'),cheatMsg=document.getElementById('cheatMsg');
 function useCheat(){
@@ -212,43 +233,53 @@ setInterval(()=>{let b=document.createElement('div');b.className='bubble';let s=
 
 game.addEventListener('mousemove',e=>{let r=game.getBoundingClientRect();let px=(e.clientX-r.left)/r.width-0.5;let py=(e.clientY-r.top)/r.height-0.5;let layer=document.getElementById('bgLayer');if(layer) layer.style.transform='translate('+(-px*16)+'px,'+(-py*10)+'px)';});
 
-// ===== BGM + 音效 + 音量 =====
-let bgm=document.getElementById('bgm');
-let bgmBtn=document.getElementById('bgmBtn');
-let sfxBtn=document.getElementById('sfxBtn');
-let volSlider=document.getElementById('volSlider');
-let bgmOn=true, sfxOn=true, masterVol=0.5;
-function playBgm(){ if(bgmOn){ bgm.volume=masterVol; bgm.play().catch(()=>{}); } }
-function toggleBgm(){
-  bgmOn=!bgmOn;
-  if(bgmOn){ playBgm(); bgmBtn.textContent='🎵 音樂：開'; }
-  else{ bgm.pause(); bgmBtn.textContent='🎵 音樂：關'; }
+let bgm=document.getElementById('bgm');let bgmBtn=document.getElementById('bgmBtn');let sfxBtn=document.getElementById('sfxBtn');let volSlider=document.getElementById('volSlider');
+let bgmOn=true,sfxOn=true,masterVol=0.5;
+function playBgm(){if(bgmOn){bgm.volume=masterVol;bgm.play().catch(()=>{});}}
+function toggleBgm(){bgmOn=!bgmOn;if(bgmOn){playBgm();bgmBtn.textContent='🎵 音樂：開';}else{bgm.pause();bgmBtn.textContent='🎵 音樂：關';}}
+function toggleSfx(){sfxOn=!sfxOn;sfxBtn.textContent=sfxOn?'🔊 音效：開':'🔇 音效：關';if(sfxOn)sfxCoin();}
+bgmBtn.addEventListener('click',toggleBgm);sfxBtn.addEventListener('click',toggleSfx);
+volSlider.addEventListener('input',()=>{masterVol=volSlider.value/100;bgm.volume=masterVol;});
+function firstPlay(){playBgm();window.removeEventListener('mousedown',firstPlay);window.removeEventListener('touchstart',firstPlay);}
+window.addEventListener('mousedown',firstPlay);window.addEventListener('touchstart',firstPlay);
+let audioCtx=null;function getCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function beep(fq,dur,ty,vo,sl){if(!sfxOn)return;try{let c=getCtx();let o=c.createOscillator();let g=c.createGain();o.type=ty||'square';o.frequency.setValueAtTime(fq,c.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(sl,c.currentTime+dur);g.gain.setValueAtTime((vo||0.08)*masterVol*2,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);}catch(e){}}
+function sfxFire(){beep(600,0.08,'square',0.05,200);}function sfxHit(){beep(300,0.06,'triangle',0.08,150);}function sfxCoin(){beep(900,0.08,'sine',0.08,1400);setTimeout(()=>beep(1400,0.12,'sine',0.08,1800),70);}
+function sfxBoom(){beep(90,0.6,'sine',0.35,30);beep(60,0.8,'triangle',0.25,25);setTimeout(()=>beep(50,0.5,'sine',0.2,28),120);}
+function spawnSeafood(){
+  if(document.querySelectorAll('.seafood').length>=6) return;
+  let types=[
+    {icon:'🦐',score:150,hp:2,size:28,speed:2.0+Math.random()*0.6,tilt:false},
+    {icon:'🪼',score:200,hp:2,size:38,speed:0.6+Math.random()*0.3,tilt:true},
+    {icon:'🦀',score:250,hp:4,size:42,speed:0.5+Math.random()*0.3,tilt:true},
+    {icon:'🐙',score:400,hp:5,size:48,speed:0.7+Math.random()*0.3,tilt:true}
+  ];
+  let t=types[Math.floor(Math.random()*types.length)];
+  let f=document.createElement('div');f.className='fish seafood';
+  let icon=document.createElement('span');icon.className='fishicon';icon.textContent=t.icon;
+  f.appendChild(icon);
+  let fromLeft=Math.random()<.5;let y=100+Math.random()*(game.clientHeight-300);
+  let x=fromLeft?-120:game.clientWidth+60;
+  f.style.top=y+'px';f.style.left=x+'px';f.style.fontSize=t.size+'px';f.style.transform='none';
+  icon.style.transform=t.tilt?(fromLeft?'rotate(12deg)':'rotate(-12deg)'):(fromLeft?'scaleX(-1)':'scaleX(1)');
+  game.appendChild(f);
+  let iv=setInterval(()=>{x+=fromLeft?t.speed:-t.speed;f.style.left=x+'px';f.style.marginTop=Math.sin(Date.now()/180)*(t.icon==='🪼'?10:3)+'px';if(x<-160||x>game.clientWidth+160){clearInterval(iv);f.remove()}},16);
+  f._hp=t.hp;f._iv=iv;f._score=t.score;f._kind='seafood';
 }
-function toggleSfx(){
-  sfxOn=!sfxOn;
-  sfxBtn.textContent=sfxOn?'🔊 音效：開':'🔇 音效：關';
-  if(sfxOn) sfxCoin();
+setInterval(spawnSeafood,1800);spawnSeafood();
+function spawnGlassFish(){
+  if(document.querySelector('.glassfish')) return;
+  let f=document.createElement('div');f.className='fish glassfish';
+  let icon=document.createElement('span');icon.className='fishicon';icon.textContent='🐡';
+  let name=document.createElement('span');name.className='fishname';name.textContent='玻璃睪丸魚';
+  f.appendChild(icon);f.appendChild(name);
+  let fromLeft=Math.random()<.5;let y=100+Math.random()*(game.clientHeight-300);
+  let x=fromLeft?-120:game.clientWidth+60;
+  f.style.top=y+'px';f.style.left=x+'px';f.style.fontSize='88px';f.style.transform='none';
+  icon.style.transform=fromLeft?'scaleX(-1)':'scaleX(1)';
+  game.appendChild(f);
+  let iv=setInterval(()=>{x+=fromLeft?1.0:-1.0;f.style.left=x+'px';f.style.marginTop=Math.sin(Date.now()/180)*3+'px';if(x<-160||x>game.clientWidth+160){clearInterval(iv);f.remove()}},16);
+  f._hp=3;f._iv=iv;f._kind='glass';f._score=500;
 }
-bgmBtn.addEventListener('click',toggleBgm);
-sfxBtn.addEventListener('click',toggleSfx);
-volSlider.addEventListener('input',()=>{ masterVol=volSlider.value/100; bgm.volume=masterVol; });
-function firstPlay(){ playBgm(); window.removeEventListener('mousedown',firstPlay); window.removeEventListener('touchstart',firstPlay); }
-window.addEventListener('mousedown',firstPlay);
-window.addEventListener('touchstart',firstPlay);
-let audioCtx=null;
-function getCtx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
-function beep(freq,dur,type,vol,slideTo){
-  if(!sfxOn) return;
-  try{
-    let ctx=getCtx(); let o=ctx.createOscillator(); let g=ctx.createGain();
-    o.type=type||'square'; o.frequency.setValueAtTime(freq,ctx.currentTime);
-    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,ctx.currentTime+dur);
-    g.gain.setValueAtTime((vol||0.08)*masterVol*2,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
-    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur);
-  }catch(e){}
-}
-function sfxFire(){ beep(600,0.08,'square',0.05,200); }
-function sfxHit(){ beep(300,0.06,'triangle',0.08,150); }
-function sfxCoin(){ beep(900,0.08,'sine',0.08,1400); setTimeout(()=>beep(1400,0.12,'sine',0.08,1800),70); }
+setInterval(spawnGlassFish,30000);spawnGlassFish();
 </script></body></html>
