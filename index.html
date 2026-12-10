@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>捕魚遊戲 v7 - 單砲台・一種魚</title>
+<title>捕魚遊戲 v7.1 - 單砲台・一種魚</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#062a4a;color:#fff;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
 #top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35);position:relative;z-index:10}
@@ -40,11 +40,11 @@
 <div id="cannon"><div id="barrelWrap"><div id="barrel"></div></div><div id="cannonBase"></div><div>砲台</div></div>
 </div>
 <script>
-let coins=1000,kills=0,rapidUntil=0,
+let coins=1000,kills=0,rapidUntil=0;
+let game=document.getElementById('game'),wrap=document.getElementById('barrelWrap');
 function fireInterval(){return Date.now()<rapidUntil?140:280}
 function updateBuff(){let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none'}
 setInterval(updateBuff,200);
-game=document.getElementById('game'),wrap=document.getElementById('barrelWrap');
 function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',1200)}
 function spawnBubble(){let b=document.createElement('div');b.className='bubble';let s=6+Math.random()*14;b.style.width=b.style.height=s+'px';b.style.left=Math.random()*100+'%';b.style.animationDuration=(4+Math.random()*5)+'s';game.appendChild(b);setTimeout(()=>b.remove(),9000)}
 setInterval(spawnBubble,700);
