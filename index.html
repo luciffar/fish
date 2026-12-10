@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>捕魚遊戲 - 單砲台・一種魚</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#062a4a;color:#fff;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+#top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35);position:relative;z-index:2}
+#top b{color:#ffd54a;font-size:20px}
+#game{position:relative;width:100vw;height:calc(100vh - 52px);background:linear-gradient(#0a5a8a,#063a5e 55%,#032a44);overflow:hidden;cursor:crosshair;touch-action:none}
+.fish{position:absolute;font-size:52px;transition:filter .1s;user-select:none;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.fish.hit{filter:brightness(2) saturate(2)}
+.fish.dead{transition:all .5s;opacity:0;transform:scale(2) translateY(-40px)!important}
+.bullet{position:absolute;width:12px;height:12px;background:#ffe082;border-radius:50%;box-shadow:0 0 12px 3px #ffca28;z-index:3}
+.coin{position:absolute;font-size:28px;z-index:5;pointer-events:none;transition:all .7s}
+#cannon{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);text-align:center;z-index:4;pointer-events:none}
+#cannon .gun{font-size:64px;display:inline-block;transform-origin:50% 80%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+#hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+#msg{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:800;text-shadow:0 2px 10px #000;display:none;z-index:10}
+.seaweed{position:absolute;bottom:0;font-size:44px;opacity:.55}
+.bubble{position:absolute;bottom:-20px;border:2px solid rgba(255,255,255,.5);border-radius:50%;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-110vh)}}
+@media(max-width:600px){.fish{font-size:42px}#cannon .gun{font-size:52px}}
+</style></head><body>
+<div id="top"><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div>每發 10 / 打中 +100</div></div>
+<div id="game">
+<div id="hint">移動滑鼠瞄準，點擊發射</div><div id="msg"></div>
+<div class="seaweed" style="left:4%">🌿</div><div class="seaweed" style="left:88%">🌿</div><div class="seaweed" style="left:72%">🪸</div>
+<div id="cannon"><div class="gun" id="gun">🔫</div><div>砲台</div></div>
+</div>
+<script>
+let coins=1000,kills=0,game=document.getElementById('game'),gun=document.getElementById('gun');
+let mouse={x:innerWidth/2,y:100};
+function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',1200)}
+function spawnBubble(){let b=document.createElement('div');b.className='bubble';let s=6+Math.random()*14;b.style.width=b.style.height=s+'px';b.style.left=Math.random()*100+'%';b.style.animationDuration=(4+Math.random()*5)+'s';game.appendChild(b);setTimeout(()=>b.remove(),9000)}
+setInterval(spawnBubble,700);
+function spawnFish(){
+ let f=document.createElement('div');f.className='fish';f.textContent='🐟';
+ let fromLeft=Math.random()<.5;let y=60+Math.random()*(game.clientHeight-220);
+ let speed=1+Math.random()*1.4;let hp=3;let x=fromLeft?-70:game.clientWidth+20;
+ f.style.top=y+'px';f.style.left=x+'px';f.style.transform=fromLeft?'scaleX(1)':'scaleX(-1)';
+ game.appendChild(f);
+ let iv=setInterval(()=>{
+  x+=fromLeft?speed:-speed;f.style.left=x+'px';
+  // 擺尾
+  f.style.marginTop=Math.sin(Date.now()/180)*3+'px';
+  if(x<-90||x>game.clientWidth+90){clearInterval(iv);f.remove()}
+ },16);
+ f._hp=hp;f._iv=iv;f._fromLeft=fromLeft;
+}
+setInterval(spawnFish,1400);spawnFish();spawnFish();
+function aim(e){
+ let r=game.getBoundingClientRect();let cx=e.clientX-r.left,cy=e.clientY-r.top;mouse={x:cx,y:cy};
+ let cr=gun.getBoundingClientRect();let gx=cr.left+cr.width/2-r.left,gy=cr.top+cr.height/2-r.top;
+ let ang=Math.atan2(cy-gy,cx-gx)*180/Math.PI+90;gun.style.transform=`rotate(${Math.max(-70,Math.min(70,ang))}deg)`;
+}
+game.addEventListener('mousemove',aim);
+game.addEventListener('touchmove',e=>aim(e.touches[0]),{passive:true});
+game.addEventListener('click',e=>{
+ if(coins<10){showMsg('金幣不足！');return}
+ coins-=10;document.getElementById('coins').textContent=coins;
+ let r=game.getBoundingClientRect();let gx=r.width/2,gy=r.height-40;
+ let tx=e.clientX-r.left,ty=e.clientY-r.top;
+ let b=document.createElement('div');b.className='bullet';b.style.left=gx+'px';b.style.top=gy+'px';game.appendChild(b);
+ let dx=tx-gx,dy=ty-gy,len=Math.hypot(dx,dy)||1,step=11;let bx=gx,by=gy;
+ let iv=setInterval(()=>{
+  bx+=dx/len*step;by+=dy/len*step;b.style.left=bx+'px';b.style.top=by+'px';
+  let hit=null;document.querySelectorAll('.fish:not(.dead)').forEach(f=>{
+   let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();
+   if(bx>fr.left-gr.left-10&&bx<fr.right-gr.left+10&&by>fr.top-gr.top-5&&by<fr.bottom-gr.top+5) hit=f;
+  });
+  if(hit){
+   clearInterval(iv);b.remove();hit.classList.add('hit');setTimeout(()=>hit.classList.remove('hit'),120);
+   // 60% 命中扣血，否則只是擦過
+   if(Math.random()<0.6){hit._hp--;if(hit._hp<=0) killFish(hit);} 
+  }
+  if(bx<-20||bx>r.width+20||by<-20||by>r.height+20){clearInterval(iv);b.remove()}
+ },16);
+});
+function killFish(f){
+ f.classList.add('dead');clearInterval(f._iv);kills++;coins+=100;
+ document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;
+ let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();
+ let c=document.createElement('div');c.className='coin';c.textContent='🪙+100';c.style.left=(fr.left-gr.left)+'px';c.style.top=(fr.top-gr.top)+'px';game.appendChild(c);
+ requestAnimationFrame(()=>{c.style.left='50%';c.style.top=(gr.height-30)+'px';c.style.opacity='0'});
+ setTimeout(()=>{f.remove();c.remove()},700);
+}
+</script></body></html>
