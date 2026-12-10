@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>捕魚遊戲 v3 - 單砲台・一種魚</title>
+<title>捕魚遊戲 v6 - 單砲台・一種魚</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#062a4a;color:#fff;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
 #top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35);position:relative;z-index:10}
@@ -26,6 +26,12 @@
 @media(max-width:600px){.fish{font-size:42px}}
 </style></head><body>
 <div id="top"><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div style="display:flex;gap:8px;align-items:center"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div style="display:flex;gap:8px;justify-content:center;align-items:center;padding:8px;background:rgba(0,0,0,.25);position:relative;z-index:10">
+<span style="font-size:14px">密技：</span>
+<input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
+<button id="cheatBtn" style="padding:7px 14px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer">送出</button>
+<span id="cheatMsg" style="font-size:13px;color:#ffe082;min-width:90px"></span>
+</div>
 <div id="game">
 <div id="hint">移動瞄準，按住連發，或開啟自動連發</div><div id="msg"></div>
 <div class="seaweed" style="left:4%">🌿</div><div class="seaweed" style="left:88%">🌿</div><div class="seaweed" style="left:72%">🪸</div>
@@ -43,7 +49,7 @@ function spawnFish(){
  let f=document.createElement('div');f.className='fish';f.textContent='🐟';
  let fromLeft=Math.random()<.5;let y=pickY();
  let speed=0.9+Math.random()*1.0;let hp=3;let x=fromLeft?-70:game.clientWidth+20;
- f.style.top=y+'px';f.style.left=x+'px';f.style.transform=fromLeft?'scaleX(1)':'scaleX(-1)';
+ f.style.top=y+'px';f.style.left=x+'px';f.style.transform=fromLeft?'scaleX(-1)':'scaleX(1)';
  game.appendChild(f);
  let iv=setInterval(()=>{x+=fromLeft?speed:-speed;f.style.left=x+'px';f.style.marginTop=Math.sin(Date.now()/180)*3+'px';if(x<-90||x>game.clientWidth+90){clearInterval(iv);f.remove()}},16);
  f._hp=hp;f._iv=iv;
@@ -83,4 +89,21 @@ game.addEventListener('touchstart',e=>{let r=game.getBoundingClientRect();let t=
 window.addEventListener('touchend',()=>{isHolding=false;if(!autoOn&&fireTimer){clearInterval(fireTimer);fireTimer=null}});
 game.addEventListener('mousemove',e=>{let r=game.getBoundingClientRect();mousePos={x:e.clientX-r.left,y:e.clientY-r.top}});
 function killFish(f){f.classList.add('dead');clearInterval(f._iv);kills++;coins+=100;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;let fr=f.getBoundingClientRect(),gr=game.getBoundingClientRect();let c=document.createElement('div');c.className='coin';c.textContent='🪙+100';c.style.left=(fr.left-gr.left)+'px';c.style.top=(fr.top-gr.top)+'px';game.appendChild(c);requestAnimationFrame(()=>{c.style.left='50%';c.style.top=(gr.height-30)+'px';c.style.opacity='0'});setTimeout(()=>{f.remove();c.remove()},700)}
+
+let cheatInput=document.getElementById('cheatInput'),cheatBtn=document.getElementById('cheatBtn'),cheatMsg=document.getElementById('cheatMsg');
+function useCheat(){
+  let v=(cheatInput.value||'').trim().toLowerCase();
+  if(v==='luciffar'){
+    coins+=10000;document.getElementById('coins').textContent=coins;
+    cheatMsg.textContent='密技成功！+10000';
+    showMsg('密技成功！+10000 金幣');
+    cheatInput.value='';
+  }else{
+    cheatMsg.textContent='密技錯誤';
+    showMsg('密技錯誤');
+  }
+  setTimeout(()=>cheatMsg.textContent='',2500);
+}
+cheatBtn.addEventListener('click',useCheat);
+cheatInput.addEventListener('keydown',e=>{if(e.key==='Enter') useCheat()});
 </script></body></html>
