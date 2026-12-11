@@ -2,7 +2,7 @@
 【v58 SEO - 這次對話定案，給未來 AI 看，不要刪，不要改錯】
 2026-12-12 v58：只改 <title> 這一行，其他全部不動。
   改前：<title>捕魚遊戲 v46 帝i集團 - 單砲台・一種魚</title>
-  改後：<title>路西法娛樂城 Luciffar | 捕魚機 - 免費線上玩</title>
+  改後：<title>路西法娛樂城 LuciffarPlay | 捕魚機 - 免費線上玩</title>
   注意：<title> 是隱藏的，只顯示在瀏覽器分頁標籤，滑鼠移過去分頁標籤才看得到。不是看得見的大標題。
   版面：上面就兩排就好，不要再加第三排大標題。第1排：金幣、擊殺、每發、音樂、音效、音量、自動連發。第2排：密技輸入框。遊戲畫面、玩法、音效、計時器，全部不動。
 
@@ -11,7 +11,7 @@
     提醒：中文不是「路西法新星」，不是「路西法超新星」。新星只是 Nova 的翻譯，不是中文名。
   英文總稱：LuciffarPlay
     用途：當 handle、網址、App 名、介紹用的英文總稱。例如 @luciffarplay、luciffarplay.github.io。
-    注意：<title> 裡面用的是 Luciffar，不是 LuciffarPlay，這是定案，不要把 LuciffarPlay 塞進 <title>。
+    最終定案：<title> 裡面用 LuciffarPlay。上面那句「不要把 LuciffarPlay 塞進 <title>」作廢，以使用者最後決定為準。
   英文風格 / 副標 / 口號：Luciffar-Nova
     Nova = 新星 / 超新星，承襲智庫的 Dawnstar（晨星）風格。晨星是破曉，新星是爆炸，剛好對應玻璃魚爆炸。
     用途：放描述、副標、口號，不放 <title>。
@@ -40,6 +40,9 @@
   推薦組合：總稱 LuciffarPlay，副標 Luciffar-Nova，街機暱稱 Luciffar-Arcade / Luciffar-Arc。
   提醒：搜尋「路西法娛樂城」五個字目前沒有完全相同的，搜「Luciffar Casino」也沒有完全相同的，因為前面 Luciffar 就獨一無二。但「沒有完全相同」不代表可以用 Casino，還是要看意思對不對、會不會被 Google 歸到賭博。
 
+【V58 修正2 - 2026-12-12】
+  修正：之前把 LuciffarPlay 改到註解裡的範例，真正的 <head> 裡 <title> 還沒改到，小牌子也掉回 v46。
+  本次：真正的 <title> 已改成「路西法娛樂城 LuciffarPlay | 捕魚機 - 免費線上玩」，畫面小牌子改成「版本 v58」。以後改標題一定要改 <head> 裡那個，不是註解裡的範例。
 【V58 改動範圍 - 一個版本一個改動】
   本版只改 <title> + 加這段註解。上面兩排、遊戲、玩法、效能項目 [2]-[7] 依然沒動，不要一次全改。
 
@@ -96,7 +99,7 @@
 -->
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>路西法娛樂城 Luciffar | 捕魚機 - 免費線上玩</title>
+<title>路西法娛樂城 LuciffarPlay | 捕魚機 - 免費線上玩</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#062a4a;color:#fff;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column}
 #top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(0,0,0,.35);position:relative;z-index:10}
@@ -141,7 +144,7 @@
 @keyframes rise{to{transform:translateY(-720px);opacity:0}}
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25) drop-shadow(0 0 16px rgba(255,110,180,.9)) drop-shadow(0 0 4px rgba(255,255,255,.8))}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v46</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v58</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span style="font-size:14px">密技：</span>
 <input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
