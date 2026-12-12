@@ -46,11 +46,23 @@
   [38] 已改 v86：只刪頂部「每發 10 / +100」顯示，不動計分
   [39] 已改 v87：密技搬進工程模式，主畫面密技整排消失，邏輯不動
   [40] 已改 v88：工程模式面板可拖拉調大小，訊息紀錄區跟著變大變小
+  [41] 已改 v89：BGM 手動循環 1 分 08 秒寫死，跳過尾巴靜音
+  [42] 已改 v90：BGM 循環 68 秒 → 69 秒，只改 BGM_LOOP_END
   原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
 【v44 緊急修復 - v43 的 bug】
 2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
   教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
   v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
+【v90 BGM 循環 69 秒 - 其他不動】
+2026-12-12 v90：只改一個數字。
+  改法：BGM_LOOP_END 從 68 改成 69，BGM_LOOP_START 還是 0，其他都不動。
+  測法：重開後左上角應顯示 v90。播到 69 秒附近不該斷，要直接接回開頭繼續播。F12 Console 玩 1 分鐘完全沒紅字才算通過。
+【v89 BGM 手動循環 1 分 08 秒 - 其他不動】
+2026-12-12 v89：只改 BGM 循環方式，遊戲邏輯不動。
+  原因：mp3 頭尾有靜音，用 <audio loop> 重播會斷 1～2 秒。沒拿到 mp3 檔，沒辦法量靜音，先用 1 分 08 秒寫死。
+  改法：<audio> 拿掉 loop，JS 新增 BGM_LOOP_START=0、BGM_LOOP_END=68；timeupdate 監聽到 currentTime >= 68 就跳回 0 繼續播，跳過尾巴靜音。音樂開關、音量、第一次點才播都不動。
+  以後微調：只改 BGM_LOOP_START / BGM_LOOP_END 兩個數字就好，不用改其他地方。例如頭還有 0.5 秒靜音，就把 START 改成 0.5；尾巴音樂到 67 秒就沒聲，就把 END 改成 67。
+  測法：重開後左上角應顯示 v89。播到 1 分 08 秒附近不該斷 1～2 秒，要直接接回開頭繼續播。F12 Console 玩 1 分鐘完全沒紅字才算通過。
 【v88 工程模式面板可調大小 - 其他不動】
 2026-12-12 v88：只改工程模式面板大小，遊戲邏輯不動。
   原因：訊息紀錄區固定 240px，紀錄多就一直要捲，拉不動。
@@ -344,8 +356,8 @@
 @keyframes rise{0%{transform:translate(0,0) scale(.55);opacity:.9}25%{transform:translate(var(--sway,10px),-180px) scale(.75);opacity:.9}50%{transform:translate(calc(var(--sway,10px) * -1),-360px) scale(1);opacity:.85}75%{transform:translate(calc(var(--sway,10px) * .6),-540px) scale(1.2);opacity:.6}100%{transform:translate(0,-720px) scale(1.3);opacity:0}}
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
-<audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v88</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<audio id="bgm" src="bgm_game.mp3" preload="auto"></audio>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v90</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span id="kaijiBar" style="display:inline-flex;gap:8px;align-items:center;visibility:hidden">
 <span style="font-size:14px">🍺 沒錢了？</span>
@@ -870,7 +882,10 @@ setInterval(()=>{
 
 let bgm=document.getElementById('bgm');let bgmBtn=document.getElementById('bgmBtn');let sfxBtn=document.getElementById('sfxBtn');let volSlider=document.getElementById('volSlider');
 let bgmOn=true,sfxOn=true,masterVol=0.5;
+/* [v89] BGM 手動循環：1 分 08 秒寫死，以後微調只改下面兩個數字 */
+let BGM_LOOP_START=0;let BGM_LOOP_END=69;
 function playBgm(){if(bgmOn){bgm.volume=masterVol;bgm.play().catch(()=>{});}}
+bgm.addEventListener('timeupdate',function(){if(bgm.currentTime>=BGM_LOOP_END){bgm.currentTime=BGM_LOOP_START;bgm.play().catch(()=>{});}});
 function toggleBgm(){bgmOn=!bgmOn;if(bgmOn){playBgm();bgmBtn.textContent='🎵 音樂：開';}else{bgm.pause();bgmBtn.textContent='🎵 音樂：關';}}
 function toggleSfx(){sfxOn=!sfxOn;sfxBtn.textContent=sfxOn?'🔊 音效：開':'🔇 音效：關';if(sfxOn)sfxCoin();}
 bgmBtn.addEventListener('click',toggleBgm);sfxBtn.addEventListener('click',toggleSfx);
