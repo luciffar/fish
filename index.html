@@ -48,11 +48,28 @@
   [40] 已改 v88：工程模式面板可拖拉調大小，訊息紀錄區跟著變大變小
   [41] 已改 v89：BGM 手動循環 1 分 08 秒寫死，跳過尾巴靜音
   [42] 已改 v90：BGM 循環 68 秒 → 69 秒，只改 BGM_LOOP_END
+  [43] 已改 v91：捕魚機存檔 v:1，只存金幣+欠款+鯨魚進度，其他不動
+  [44] 已改 v92：存檔加驗證碼，變 v:2，舊 v:1 不給讀，其他不動
   原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
 【v44 緊急修復 - v43 的 bug】
 2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
   教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
   v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
+【v92 存檔加驗證碼變 v:2 - 其他不動】
+2026-12-12 v92：只加輕防，遊戲邏輯不動。
+  為什麼：v91 存檔直接改 JSON 就能改錢，隨手改一個數字就能破表。
+  改法：存檔多一個 check，內容是 coins|debt|whaleProgress|暗碼 算出的雜湊。讀檔再算一次，對不上就跳「存檔被改過，讀不了」，遊戲不動。
+  版本：v:1 舊檔直接不給讀，跳「這是舊存檔，請重新存一個新檔」，不然刪掉 check 改回 v:1 就能繞過。檔名變 fish_save_v2_YYYYMMDD_HHMMSS.json。
+  缺點：輕防不是絕對防，懂程式的人打開 html 找到暗碼還是能算，防隨手改夠用。
+  測法：正常存檔讀檔要能讀，改 coins 一個數字要被擋，改回原數字又能讀，拿 v:1 舊檔要被擋，F12 Console 玩 1 分鐘完全沒紅字才算通過。
+【v91 捕魚機存檔 v:1 - 其他不動】
+2026-12-12 v91：只加存檔系統，遊戲邏輯不動。
+  存什麼：v:1 + game:fish + coins + debt + whaleProgress(=totalEarned，累積賺了多少，只增不減) + savedAt。
+  不存的：Buff 剩幾秒、場上魚、子彈、拉霸轉到一半，都不存，讀檔回到乾淨畫面。
+  存檔：上面那排新增存檔按鈕，先試 showSaveFilePicker 跳另存新檔讓玩家選位置，不支援或取消就退回直接下載，檔名 fish_save_v2_YYYYMMDD_HHMMSS.json。
+  讀檔：上面那排新增讀檔按鈕，一定跳選檔案，檢查 game/v/數字，檢查不過就跳提示、遊戲不動，檢查過了跳確認框同時顯示金幣+欠款，確定才換，取消不動。
+  讀檔後：nextWhaleAt 用 (floor(totalEarned/50000)+1)*50000 重算，欠款用 updateDebtUI 更新，金幣用 #coins 更新。
+  測法：存檔有下載到檔，讀檔確認框數字對，確定三個都換回來，取消三個都不動，拿錯檔要被擋，鯨魚進度讀回來再賺一點就要出，F12 Console 玩 1 分鐘完全沒紅字才算通過。
 【v90 BGM 循環 69 秒 - 其他不動】
 2026-12-12 v90：只改一個數字。
   改法：BGM_LOOP_END 從 68 改成 69，BGM_LOOP_START 還是 0，其他都不動。
@@ -357,7 +374,7 @@
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v90</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v92</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><button id="saveBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">💾 存檔</button><button id="loadBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">📂 讀檔</button><input id="loadFile" type="file" accept=".json,application/json" style="display:none"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span id="kaijiBar" style="display:inline-flex;gap:8px;align-items:center;visibility:hidden">
 <span style="font-size:14px">🍺 沒錢了？</span>
@@ -926,4 +943,104 @@ function spawnGlassFish(){
  registerFish(f,fromLeft?1.0:-1.0,3,160,null);
 }
 setInterval(spawnGlassFish,30000);spawnGlassFish();
+
+/* [v91] 捕魚機存檔 v:1：只存 coins + debt + totalEarned，其他不動 */
+/* [v91] 為什麼：玩家要自己保管存檔，之後加欄位用 v 區分舊檔，缺欄位補預設值 */
+/* [v91] 測法：存檔下載檔名對，讀檔確認框金幣+欠款對，確定三個都換，取消都不動，錯檔被擋，鯨魚進度讀回來再賺一點就出 */
+function saveFileName(){
+  /* [v91] 檔名：fish_save_v2_YYYYMMDD_HHMMSS.json，時間用本地時間 */
+  var d=new Date();
+  function p(n){return String(n).padStart(2,'0');}
+  return 'fish_save_v2_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.json';
+}
+function makeSaveCheck(d){
+  /* [v92] 輕防：coins|debt|whaleProgress|暗碼 混在一起算雜湊，隨手改數字就對不上 */
+  var s=d.coins+'|'+d.debt+'|'+d.whaleProgress+'|LuciffarFishSave2026';
+  var h=2166136261;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(16);
+}
+function buildSaveData(){
+  /* [v91] whaleProgress 就是 totalEarned，累積賺了多少，只增不減 */
+  var d0={v:2,game:'fish',coins:coins,debt:debt,whaleProgress:totalEarned,savedAt:new Date().toISOString()};
+  d0.check=makeSaveCheck(d0);
+  return d0;
+}
+function downloadSaveFallback(text,filename){
+  /* [v91] 退回直接下載：瀏覽器不支援 showSaveFilePicker 或玩家取消時用 */
+  var blob=new Blob([text],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+async function doSaveGame(){
+  /* [v91] 存檔：先試 showSaveFilePicker，不支援就直接下載 */
+  var data=buildSaveData();
+  var text=JSON.stringify(data,null,2);
+  var filename=saveFileName();
+  try{
+    if(window.showSaveFilePicker){
+      var handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'捕魚機存檔',accept:{'application/json':['.json']}}]});
+      var writable=await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      showMsg('💾 存檔已儲存');
+      return;
+    }
+  }catch(e){
+    /* [v91] 玩家在另存視窗按取消：AbortError 就退回直接下載，不當錯誤 */
+    if(e && e.name!=='AbortError'){downloadSaveFallback(text,filename);showMsg('💾 存檔已下載');return;}
+    downloadSaveFallback(text,filename);
+    showMsg('💾 存檔已下載');
+    return;
+  }
+  downloadSaveFallback(text,filename);
+  showMsg('💾 存檔已下載');
+}
+function isValidSave(obj){
+  /* [v92] 檢查：game 必須是 fish，v 必須是 2，三個數字必須是有限非負數，check 必須算得出來一樣 */
+  if(!obj || obj.game!=='fish' || obj.v!==2){return false;}
+  var ok=function(n){return typeof n==='number' && isFinite(n) && n>=0;};
+  if(!ok(obj.coins) || !ok(obj.debt) || !ok(obj.whaleProgress)){return false;}
+  return obj.check===makeSaveCheck(obj);
+}
+function doLoadGameFile(file){
+  /* [v91] 讀檔：FileReader 讀完先檢查，檢查過了才跳確認框 */
+  var reader=new FileReader();
+  reader.onload=function(){
+    var obj=null;
+    try{obj=JSON.parse(reader.result);}catch(e){obj=null;}
+    if(obj && obj.v===1){showMsg('⚠️ 這是舊 v:1 存檔，請重新存一個新檔');return;}
+    if(!isValidSave(obj)){showMsg('⚠️ 存檔被改過，讀不了');return;}
+    var msg='確定要讀檔嗎？\n金幣：現在 '+coins+' → 檔案裡 '+obj.coins+'\n欠款：現在 '+debt+' → 檔案裡 '+obj.debt;
+    if(!window.confirm(msg)){showMsg('讀檔已取消');return;}
+    coins=obj.coins;
+    debt=obj.debt;
+    totalEarned=obj.whaleProgress;
+    /* [v91] 鯨魚下一隻門檻重算：累積 48000 就下一隻 50000，剛好 50000 就下一隻 100000 */
+    nextWhaleAt=(Math.floor(totalEarned/50000)+1)*50000;
+    document.getElementById('coins').textContent=coins;
+    updateDebtUI();
+    if(typeof engLog==='function'){engLog('讀檔：金幣 '+coins+'，欠款 '+debt+'，鯨魚進度 '+totalEarned);}
+    showMsg('📂 讀檔完成');
+  };
+  reader.readAsText(file);
+}
+(function(){
+  /* [v91] 按鈕綁定：存檔按鈕直接存，讀檔按鈕先開選檔案 */
+  var saveBtn=document.getElementById('saveBtn');
+  var loadBtn=document.getElementById('loadBtn');
+  var loadFile=document.getElementById('loadFile');
+  if(saveBtn){saveBtn.addEventListener('click',function(){doSaveGame();});}
+  if(loadBtn && loadFile){
+    loadBtn.addEventListener('click',function(){loadFile.click();});
+    loadFile.addEventListener('change',function(){
+      if(loadFile.files && loadFile.files[0]){doLoadGameFile(loadFile.files[0]);}
+      loadFile.value='';
+    });
+  }
+})();
 </script></body></html>
