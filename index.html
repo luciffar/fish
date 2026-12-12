@@ -19,11 +19,39 @@
   [11] 已改 v59：計分修復 + 註解 + 待改殘留清理
   [12] 已改 v60：只改 <title>
   [13] 已改 v61：修正紀錄寫錯行
+  [14] 已改 v62：工程模式 Ctrl+Shift+E
+  [15] 已改 v63：Buff 改打死才開
+  [16] 已改 v64：命中率改 99%
+  [17] 已改 v65：普通魚血 1、大小 0.7 倍
+  [18] 已改 v66：修 sl TDZ 報錯
   原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
 【v44 緊急修復 - v43 的 bug】
 2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
   教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
   v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
+【v66 修 sl TDZ 報錯 - 其他不動】
+2026-12-12 v66：修 V62 留下的 TDZ bug。updateBuff 裡紅魚 Buff 紀錄寫在 let sl 宣告前面，sl 還沒宣告就先用，每 200ms 丟一次 Cannot access 'sl' before initialization，工程模式被紅字洗版，紅魚 Buff 徽章也不更新。
+  改法：把紅魚 Buff 開始/結束三行，從 let sl 前面搬到 let sl 後面、紅魚徽章更新完之後。先宣告、後使用。
+  測法：開工程模式等 10 秒，不該再出現 sl 紅字；打死紅魚，Buff 徽章應正常出現、10 秒後正常消失。
+【v65 普通魚改弱改小 - 其他不動】
+2026-12-12 v65：普通魚是全場最廉價的，改成一發死、體型縮小。
+  改法：spawnFish 裡普通魚血量 3 -> 1（金魚/紅魚血 2 不動）；普通魚大小 42px * 0.7 = 29px（金魚/紅魚 26px 不動）。
+  注意：命中判定是用實際大小算的，魚變小了，瞄準範圍也會跟著變小一點，但血只有 1，打中就死。
+  效果：普通魚平均 1 發死（99% 命中），以前平均 3 發。
+  測法：開工程模式，打普通魚應該 1 發就出現「打死 普通魚，+100」；畫面上普通魚明顯比以前小一圈，金魚/紅魚大小不變。
+【v64 命中率改 99% - 其他不動】
+2026-12-12 v64：命中改成 99%，打爽版。原寫法子彈打中後只有 60% 機率扣血，40% 是空包彈，打中也看不出來，玩起來很悶。
+  改法：updateBullets 裡打中扣血的骰子，0.6 改 0.99。碰撞判定不變，打中還是 100% 觸發特效；扣血從 60% 變 99%，幾乎打中就扣。
+  效果：普通魚血 3，平均 3 發死（以前平均 5 發）；金魚/紅魚血 2，平均 2 發死；章魚血 5，平均 5 發死。留 1% 是為了還有一點點隨機感，不是寫死。
+  測法：開工程模式，打普通魚連打 3 發應該就死；打 20 發裡最多 1 發沒扣到。
+【v63 Buff 改打死才開 - 其他不動】
+2026-12-12 v63：修金魚/紅魚 Buff「打中就開」的 bug。原寫法在 updateBullets 子彈打中時就直接開 Buff，金魚 HP=2，第一發打中就開 Buff，第二發打死反而沒再開。
+  改法：updateBullets 打中只扣血，不開 Buff；killFish 打死時才開 Buff（金魚：射速 x2 10 秒；紅魚：V 字雙排 10 秒）。
+  測法：開工程模式（Ctrl+Shift+E），打金魚第一發不該出現 Buff 開始，打死那一發才出現；順序應是「打死 金魚」在前、「金魚 Buff 開始」在後。紅魚同理。
+【v62 工程模式 - 只加監控，不改遊戲邏輯】
+2026-12-12 v62：新增工程模式，按 Ctrl+Shift+E 開/關，左下角視窗。
+  顯示：標題列即時 FPS（每 0.5 秒更新一次，不每幀寫 DOM）、魚/海產/玻璃/子彈數量、打死魚紀錄（魚名、+分數、金幣變化、欠款變化）、金魚/紅魚 Buff 開始/結束、錯誤（window.onerror + unhandledrejection 直接印紅字）。
+  測法：按 Ctrl+Shift+E 叫出視窗，打死一條魚對一次分數；開著打 1 分鐘看 FPS 穩不穩；故意打玻璃魚看爆炸紀錄。
 【v61 修正紀錄寫錯行 - 其他不動】
 2026-12-12 v61：只修頂部改動紀錄寫錯行。上一版 V60 替換字串時，把 V57 [10] 那句「每 0.2 秒換三種、有大有小」的尾巴切斷、黏到 V60 [12] 那行去了。
   改法：把尾巴還給 [10]，[12] 只留「只改 <title>」。遊戲邏輯、標題、爆炸都不動。
@@ -122,6 +150,14 @@
 
 @keyframes up{to{transform:translateY(-110vh)}}
 @media(max-width:600px){.fish{font-size:42px}}
+
+/* [v62] 工程模式面板：左下角，不擋砲台，預設隱藏 */
+#engPanel{position:fixed;left:12px;bottom:12px;width:360px;max-width:92vw;z-index:99;background:rgba(0,0,0,.82);color:#e8f5e9;border:1px solid #4caf50;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:hidden}
+#engHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#1b5e20;font-weight:800}
+#engHead button{background:#fff;color:#222;border:0;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+#engLog{max-height:240px;overflow:auto;padding:6px 8px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+#engLog .err{color:#ff8a80}
+#engLog .ok{color:#a5d6a7}
 </style><style>
 #game{background:#0a6aa8!important;overflow:hidden}
 #bgWrap{position:absolute;inset:-5%;z-index:0;pointer-events:none;animation:bgBreathe 12s ease-in-out infinite alternate}
@@ -139,7 +175,7 @@
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v61</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v66</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span style="font-size:14px">密技：</span>
 <input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
@@ -155,13 +191,104 @@
 
 <div id="cannon"><div id="barrelWrap"><div id="barrel"></div></div><div id="cannonBase"></div></div>
 </div>
+<div id="engPanel"><div id="engHead"><span>工程模式 <span id="engFps">FPS --</span></span><span><button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engLog"></div></div>
 <script>
 let coins=1000,kills=0,rapidUntil=0,spreadUntil=0;
 let game=document.getElementById('game'),wrap=document.getElementById('barrelWrap');
+/* [v62] 工程模式：只看、不改遊戲邏輯 */
+let engOn=false;
+let engFrames=0;
+let engLastFpsTime=Date.now();
+let engPrevSpreadOn=false;
+function engName(f){
+  if(f._kind==='glass') return '玻璃睪丸魚';
+  if(f._kind==='debtfish') return '討債魚';
+  if(f._kind==='boss') return 'BOSS';
+  if(f._kind==='king') return '金魚王';
+  if(f._isGold) return '金魚';
+  if(f._isRed) return '紅魚';
+  if(f._kind==='seafood'){
+    let ic=f.querySelector('.fishicon');
+    let s=ic?ic.textContent:'海產';
+    return '海產'+s;
+  }
+  return '普通魚';
+}
+function engLog(msg,isErr){
+  let box=document.getElementById('engLog');
+  if(!box) return;
+  let d=new Date();
+  let ts=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
+  let div=document.createElement('div');
+  if(isErr) div.className='err';
+  div.textContent='['+ts+'] '+msg;
+  box.appendChild(div);
+  while(box.children.length>100){box.removeChild(box.firstChild);}
+  box.scrollTop=box.scrollHeight;
+}
+function engToggle(){
+  engOn=!engOn;
+  let p=document.getElementById('engPanel');
+  if(p) p.style.display=engOn?'block':'none';
+  if(engOn) engLog('工程模式開啟');
+}
+function engTick(){
+  let now=Date.now();
+  let dt=now-engLastFpsTime;
+  if(dt>=500){
+    let fps=Math.round(engFrames*1000/dt);
+    engFrames=0;
+    engLastFpsTime=now;
+    let fEl=document.getElementById('engFps');
+    if(fEl) fEl.textContent='FPS '+fps;
+    let cEl=document.getElementById('engCounts');
+    if(cEl){
+      let all=document.querySelectorAll('.fish:not(.dead)');
+      let sea=document.querySelectorAll('.seafood:not(.dead)');
+      let gla=document.querySelectorAll('.glassfish:not(.dead)');
+      let ord=all.length-sea.length-gla.length;
+      cEl.textContent='魚 '+ord+' / 海產 '+sea.length+' / 玻璃 '+gla.length+' / 子彈 '+activeBullets.length;
+    }
+  }
+}
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey&&e.shiftKey&&e.code==='KeyE'){
+    e.preventDefault();
+    engToggle();
+  }
+});
+window.addEventListener('error',function(e){
+  engLog('錯誤：'+(e.message||'未知錯誤'),true);
+});
+window.addEventListener('unhandledrejection',function(e){
+  engLog('錯誤：'+(e.reason&&e.reason.message?e.reason.message:String(e.reason)),true);
+});
+setInterval(engTick,500);
+/* [v62] 工程模式按鈕 */
+document.getElementById('engClearBtn').addEventListener('click',function(){
+  let box=document.getElementById('engLog');
+  if(box) box.innerHTML='';
+});
+document.getElementById('engCopyBtn').addEventListener('click',function(){
+  let box=document.getElementById('engLog');
+  let txt=box?box.textContent:'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);}
+});
+
+
 function fireInterval(){return Date.now()<rapidUntil?200:400}
 let prevRapidOn=false; /* [v45] 記上一幀有沒有射速 buff，用來偵測 buff 剛結束 */
-function updateBuff(){let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none';if(prevRapidOn&&left===0&&typeof autoOn!=='undefined'&&typeof isHolding!=='undefined'&&typeof restartFireLoop==='function'&&(autoOn||isHolding)){restartFireLoop();}prevRapidOn=left>0; /* [v45] buff 剛結束且還在連發時自動重開，等於自動點一下 */let sl=Math.max(0,Math.ceil((spreadUntil-Date.now())/1000));let sb=document.getElementById('spreadBadge');if(sl>0){sb.style.display='block';document.getElementById('spreadSec').textContent=sl}else sb.style.display='none'}
+function updateBuff(){let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none';if(prevRapidOn&&left===0&&typeof autoOn!=='undefined'&&typeof isHolding!=='undefined'&&typeof restartFireLoop==='function'&&(autoOn||isHolding)){restartFireLoop();}prevRapidOn=left>0; /* [v45] buff 剛結束且還在連發時自動重開，等於自動點一下 */let sl=Math.max(0,Math.ceil((spreadUntil-Date.now())/1000));let sb=document.getElementById('spreadBadge');if(sl>0){sb.style.display='block';document.getElementById('spreadSec').textContent=sl}else sb.style.display='none';if(!engPrevSpreadOn&&sl>0){engLog('紅魚 Buff 開始：V 字雙排，剩 '+sl+' 秒');}if(engPrevSpreadOn&&sl===0){engLog('紅魚 Buff 結束：變回單排');}engPrevSpreadOn=sl>0;}
 setInterval(updateBuff,200);
+/* [v62] 金魚 Buff 開始/結束追蹤：每 200ms 看一次 rapidUntil，不動 updateBuff 本身 */
+let engPrevRapid=false;
+setInterval(function(){
+  let on=Date.now()<rapidUntil;
+  if(!engPrevRapid&&on){engLog('金魚 Buff 開始：射速 x2，剩 10 秒');}
+  if(engPrevRapid&&!on){engLog('金魚 Buff 結束：射速回 400ms');}
+  engPrevRapid=on;
+},200);
+
 function showMsg(t){let m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',1200)}
 
 // [v53-改6] 池子回收再用：氣泡 20、粒子 60、浮字 10，先建好藏起來，用完藏回去，不再 createElement / remove
@@ -224,11 +351,11 @@ function updateBullets(){
     b.style.transform='translate('+item.bx+'px,'+item.by+'px)';
     let hit=null;
     document.querySelectorAll('.fish:not(.dead)').forEach(function(f){let fp=fishPos(f);if(item.bx>fp.x-10&&item.bx<fp.x+fp.w+10&&item.by>fp.y-5&&item.by<fp.y+fp.h+5){hit=f;}});
-    if(hit){activeBullets=activeBullets.filter(function(o){return o!==item;});b.remove();boom(item.bx,item.by);sfxHit();hit.classList.add('hit');setTimeout(function(){hit.classList.remove('hit');},120);if(Math.random()<0.6){hit._hp--;if(hit._isGold){rapidUntil=Date.now()+10000;updateBuff();restartFireLoop();showMsg('金魚！射速 x2，10 秒!');}if(hit._isRed){spreadUntil=Date.now()+10000;updateBuff();showMsg('紅魚！V 字雙排 10 秒!');}if(hit._hp<=0){killFish(hit);}}continue;}
+    if(hit){activeBullets=activeBullets.filter(function(o){return o!==item;});b.remove();boom(item.bx,item.by);sfxHit();hit.classList.add('hit');setTimeout(function(){hit.classList.remove('hit');},120);if(Math.random()<0.99){hit._hp--;if(hit._hp<=0){killFish(hit);}}continue;}
     let r=game.getBoundingClientRect();if(item.bx<-20||item.bx>r.width+20||item.by<-20||item.by>r.height+20){activeBullets=activeBullets.filter(function(o){return o!==item;});b.remove();}
   }
 }
-function mainLoop(now){updateFish(now);updateBullets();requestAnimationFrame(mainLoop);}
+function mainLoop(now){engFrames++;updateFish(now);updateBullets();requestAnimationFrame(mainLoop);}
 requestAnimationFrame(mainLoop);
 // [v48] B 分層
 // [v49] 陰影改 text-shadow
@@ -238,9 +365,9 @@ document.addEventListener('visibilitychange',function(){let w=document.getElemen
 function spawnFish(){
  if(document.querySelectorAll('.fish:not(.seafood):not(.glassfish)').length>=10) return;
  let f=document.createElement('div');f.className='fish';let icon=document.createElement('span');icon.className='fishicon';icon.textContent='🐟';f.appendChild(icon);
- let rType=Math.random();let isGold=rType<0.2;let isRed=!isGold&&rType<0.4;if(isGold){f.classList.add('gold');f.style.fontSize='26px'}if(isRed){f.classList.add('red');f.style.fontSize='26px'}
+ let rType=Math.random();let isGold=rType<0.2;let isRed=!isGold&&rType<0.4;if(isGold){f.classList.add('gold');f.style.fontSize='26px'}if(isRed){f.classList.add('red');f.style.fontSize='26px'}if(!isGold&&!isRed){f.style.fontSize='29px'}
  let fromLeft=Math.random()<.5;let y=pickY();
- let speed=(isGold||isRed)?1.6+Math.random()*0.8:0.9+Math.random()*1.0;let hp=(isGold||isRed)?2:3;
+ let speed=(isGold||isRed)?1.6+Math.random()*0.8:0.9+Math.random()*1.0;let hp=(isGold||isRed)?2:1;
  f._score=isGold?150:isRed?120:100;
  let x=fromLeft?-70:game.clientWidth+20;
  f.style.left='0px';f.style.top='0px';f.style.transform='translate('+x+'px,'+y+'px)';
@@ -283,7 +410,7 @@ window.addEventListener('mouseup',()=>{isHolding=false;if(!autoOn&&fireTimer){cl
 game.addEventListener('touchstart',e=>{let r=game.getBoundingClientRect();let t=e.touches[0];mousePos={x:t.clientX-r.left,y:t.clientY-r.top};isHolding=true;restartFireLoop()},{passive:true});
 window.addEventListener('touchend',()=>{isHolding=false;if(!autoOn&&fireTimer){clearInterval(fireTimer);fireTimer=null}});
 game.addEventListener('mousemove',e=>{let r=game.getBoundingClientRect();mousePos={x:e.clientX-r.left,y:e.clientY-r.top}});
-function killFish(f){sfxCoin();f.classList.add('dead');unregisterFish(f);
+function killFish(f){let engCoinsBefore=coins;let engDebtBefore=debt;sfxCoin();f.classList.add('dead');unregisterFish(f);
   if(f._kind==='glass'&&!f._exploded){f._exploded=true;sfxBoom();
     /* [v43-優化1] 已改：不用 getBoundingClientRect */
     let fp0=fishPos(f);
@@ -297,9 +424,11 @@ function killFish(f){sfxCoin();f.classList.add('dead');unregisterFish(f);
  if(f._kind==='debtfish'){debt=Math.max(0,debt-200);updateDebtUI();showMsg('討債魚打死了！欠款 -200！')}
  if(f._kind==='boss'){bossAlive=false;let half=Math.floor(debt/2);debt-=half;updateDebtUI();showMsg('BOSS 打死了！欠款還了一半 -'+half+'！')}
  if(f._kind==='king'){kingAlive=false;debt=0;coins+=5000;document.getElementById('coins').textContent=coins;updateDebtUI();showMsg('👑 金魚王打死了！欠款歸零 +5000！')}
+ if(f._isGold){rapidUntil=Date.now()+10000;updateBuff();restartFireLoop();showMsg('金魚！射速 x2，10 秒!');}
+ if(f._isRed){spreadUntil=Date.now()+10000;updateBuff();showMsg('紅魚！V 字雙排 10 秒!');}
  kills++;
  let reward=f._score||100;
- if(debt>0){let repay=Math.min(debt,50);debt-=repay;coins+=reward;if(repay>0) showMsg('打魚 +'+reward+'，自動還帝i集團 '+repay);}else coins+=reward;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;let fpC=fishPos(f),gr=game.getBoundingClientRect();let c=poolTake(coinPool);if(c){if(c._poolTimer) clearTimeout(c._poolTimer);c.textContent='🪙'+(f._score||100);c.style.left='0px';c.style.top='0px';c.style.transform='translate('+(fpC.x)+'px,'+(fpC.y)+'px)';c.style.opacity='1';c.style.display='block';requestAnimationFrame(()=>{c.style.transform='translate('+(gr.width/2)+'px,'+(gr.height-30)+'px)';c.style.opacity='0'});c._poolTimer=setTimeout(()=>{c.style.display='none'},700);setTimeout(()=>{f.remove()},700)}else{setTimeout(()=>{f.remove()},700)}}
+ if(debt>0){let repay=Math.min(debt,50);debt-=repay;coins+=reward;if(repay>0) showMsg('打魚 +'+reward+'，自動還帝i集團 '+repay);}else coins+=reward;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;engLog('打死 '+engName(f)+'，+'+reward+'，金幣 '+engCoinsBefore+' → '+coins+'，欠款 '+engDebtBefore+' → '+debt);let fpC=fishPos(f),gr=game.getBoundingClientRect();let c=poolTake(coinPool);if(c){if(c._poolTimer) clearTimeout(c._poolTimer);c.textContent='🪙'+(f._score||100);c.style.left='0px';c.style.top='0px';c.style.transform='translate('+(fpC.x)+'px,'+(fpC.y)+'px)';c.style.opacity='1';c.style.display='block';requestAnimationFrame(()=>{c.style.transform='translate('+(gr.width/2)+'px,'+(gr.height-30)+'px)';c.style.opacity='0'});c._poolTimer=setTimeout(()=>{c.style.display='none'},700);setTimeout(()=>{f.remove()},700)}else{setTimeout(()=>{f.remove()},700)}}
 
 let cheatInput=document.getElementById('cheatInput'),cheatBtn=document.getElementById('cheatBtn'),cheatMsg=document.getElementById('cheatMsg');
 function useCheat(){
