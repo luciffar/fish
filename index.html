@@ -24,11 +24,45 @@
   [16] 已改 v64：命中率改 99%
   [17] 已改 v65：普通魚血 1、大小 0.7 倍
   [18] 已改 v66：修 sl TDZ 報錯
+  [19] 已改 v67：泡泡循環修復，只動泡泡兩處
+  [20] 已改 v68：畫面徽章版本 v66 改成 v68，只改徽章，其他不動
+  [21] 已改 v69：泡泡重啟動畫不再洗掉持續時間，只改 spawnBubble，其他不動
+  [22] 已改 v70：泡泡外觀 + 隨機左右晃，只改泡泡，其他不動
   原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
 【v44 緊急修復 - v43 的 bug】
 2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
   教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
   v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
+【v70 泡泡外觀 + 隨機左右晃 - 其他不動】
+2026-12-12 v70：泡泡出來了，但看起來不半透明、不變大變小，而且直直往上很死板。
+  原本：漸層中心 .9 幾乎不透明，泡泡 6~20px 小小一顆，看起來像實心白點。
+  原本：rise 只有 translateY + opacity，沒有 scale，出生尺寸固定，全程一樣大。
+  原本：rise 完全沒有 X 方向移動，全部泡泡直直往上。
+  改法一：出生尺寸改成 10~40px，大顆小顆一眼分得出來。
+  改法二：漸層中心降到 .45 左右、邊緣更透，加淡淡白邊 + 高光，看起來是空心泡泡不是白點。
+  改法三：rise 加 scale，從 0.55 倍慢慢放到 1.3 倍，泡泡越升越大。
+  改法四：rise 中間加左右偏，25% 往一邊、50% 往另一邊、75% 再偏回一點，幅度用每顆泡泡隨機的 --sway，8~16px、正負隨機，有的先左有的先右，不會全部走同一條線。
+  測法：重開後左上角應顯示 v70。泡泡應半透明、大小不一，上升時微微左右晃、越升越大，到頂淡出。開著放 3 分鐘應一直有泡泡。F12 Console 玩 1 分鐘完全沒紅字才算通過。
+【v69 泡泡重啟動畫 - 其他不動】
+2026-12-12 v69：徽章已是 v68、確認跑到新版，泡泡還是完全看不到。V67 猜錯了，真正的兇手是 spawnBubble 重啟動畫的順序。
+  原本：先設 animationDuration = 4~9 秒，再設 animation = none 重啟，最後 animation = 空字串還原。
+  原本的問題：animation 是簡寫屬性，一設下去會把 animationDuration 一起重置成 0 秒。
+  原本的結果：每顆泡泡動畫 0 秒，出生瞬間就跳到結束狀態 translateY(-720px)、opacity 0，移到畫面外加全透明，泡泡一直在生但全部隱形。截圖裡的圓圈全是 background.png 底圖畫死的。
+  改法：不再分開設 animationDuration，改成一行寫死 animation = rise linear infinite + dur + s，動畫名稱、速度、無限循環、持續時間一次到位，再觸發重排重啟。
+  測法：重開後左上角應顯示 v69。泡泡應從底部慢慢往上飄 4~9 秒，開著放 3 分鐘應一直有泡泡。F12 Console 玩 1 分鐘完全沒紅字才算通過。
+【v68 徽章版號 - 其他不動】
+2026-12-12 v68：V67 只改了泡泡邏輯和頂部註解，漏改畫面左上角徽章，開 index_v67.html 畫面還顯示 v66，無法確認跑到的是不是新版。
+  改法：畫面徽章 版本 v66 改成 版本 v68，只改這一處，泡泡邏輯、池子、計時器全部不動。
+  測法：重開後左上角應顯示 v68，才算跑到新版。再開著放 3 分鐘看泡泡有沒有一直出現。
+【v67 泡泡循環修復 - 其他不動】
+2026-12-12 v67：泡泡一兩分鐘後越來越少、看起來沒循環。原因不是泡泡停了，是 spawnBubble 被兩個 setInterval 同時叫。
+  原本：第 325 行和第 506 行各有一個 setInterval(spawnBubble,700)，實際每 350ms 生一顆。
+  原本：每顆泡泡佔池子固定 9 秒，雙倍速度下同時需要 9000 / 350 約 26 顆，大於泡泡池 20 顆。
+  原本：池子滿時 poolTake 回傳 null，spawnBubble 直接 return，那次就不生泡泡。
+  改法一：刪掉第 506 行重複的 setInterval，只留第 325 行一個。單一速度下同時需要 9000 / 700 約 13 顆，小於 20 顆池子，池子不用加大。
+  改法二：藏泡泡的計時器不再固定 9000，改成跟這顆泡泡自己的 animationDuration 一樣長。
+  改法二原因：原本 CSS 說泡泡無限循環，JS 又用固定 9 秒強制藏起來，快的泡泡還沒跑完就被藏，慢的透明了還佔池子。
+  測法：開著放 3 分鐘，泡泡應一直持續出現，不該一兩分鐘後變少或消失。F12 Console 玩 1 分鐘完全沒紅字才算通過。
 【v66 修 sl TDZ 報錯 - 其他不動】
 2026-12-12 v66：修 V62 留下的 TDZ bug。updateBuff 裡紅魚 Buff 紀錄寫在 let sl 宣告前面，sl 還沒宣告就先用，每 200ms 丟一次 Cannot access 'sl' before initialization，工程模式被紅字洗版，紅魚 Buff 徽章也不更新。
   改法：把紅魚 Buff 開始/結束三行，從 let sl 前面搬到 let sl 後面、紅魚徽章更新完之後。先宣告、後使用。
@@ -170,12 +204,12 @@
 </style><style>
 #game{}
 </style><style>
-.bubble{position:absolute;bottom:-20px;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,.15));border-radius:50%;pointer-events:none;animation:rise linear infinite;z-index:1}
-@keyframes rise{to{transform:translateY(-720px);opacity:0}}
+.bubble{position:absolute;bottom:-20px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),rgba(255,255,255,.25) 45%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.15));border:1px solid rgba(255,255,255,.35);border-radius:50%;pointer-events:none;animation:rise linear infinite;z-index:1}
+@keyframes rise{0%{transform:translate(0,0) scale(.55);opacity:.9}25%{transform:translate(var(--sway,10px),-180px) scale(.75);opacity:.9}50%{transform:translate(calc(var(--sway,10px) * -1),-360px) scale(1);opacity:.85}75%{transform:translate(calc(var(--sway,10px) * .6),-540px) scale(1.2);opacity:.6}100%{transform:translate(0,-720px) scale(1.3);opacity:0}}
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v66</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v70</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>每發 10 / +100</span><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span style="font-size:14px">密技：</span>
 <input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
@@ -321,7 +355,22 @@ function explodeEmoji(cx,cy){
   }
   tick();explodeTimer=setInterval(tick,200);
 }
-function spawnBubble(){let b=poolTake(bubblePool);if(!b) return;if(b._poolTimer) clearTimeout(b._poolTimer);let s=6+Math.random()*14;b.style.width=b.style.height=s+'px';b.style.left=Math.random()*100+'%';b.style.animationDuration=(4+Math.random()*5)+'s';b.style.display='block';b.style.animation='none';void b.offsetWidth;b.style.animation='';b._poolTimer=setTimeout(()=>{b.style.display='none'},9000)}
+function spawnBubble(){
+let b=poolTake(bubblePool);
+if(!b) return;
+if(b._poolTimer) clearTimeout(b._poolTimer);
+let s=10+Math.random()*30;
+let sway=(8+Math.random()*8)*(Math.random()<.5?-1:1);
+b.style.setProperty('--sway',sway+'px');
+let dur=4+Math.random()*5;
+b.style.width=b.style.height=s+'px';
+b.style.left=Math.random()*100+'%';
+b.style.display='block';
+b.style.animation='none';
+void b.offsetWidth;
+b.style.animation='rise linear infinite '+dur+'s';
+b._poolTimer=setTimeout(()=>{b.style.display='none'},dur*1000);
+}
 setInterval(spawnBubble,700);
 let usedY=[];
 function pickY(){for(let i=0;i<12;i++){let y=60+Math.random()*(game.clientHeight-240);if(usedY.every(v=>Math.abs(v-y)>58)){usedY.push(y);setTimeout(()=>{usedY=usedY.filter(v=>v!==y)},6000);return y}}return 80+Math.random()*(game.clientHeight-260)}
@@ -503,7 +552,7 @@ setInterval(()=>{
 
 
 
-setInterval(spawnBubble,700);
+
 
 // [v51] 滑鼠視差拿掉
 // [v52] 以後要加回來，看 CSS 註解
