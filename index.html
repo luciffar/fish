@@ -44,11 +44,23 @@
   [36] 已改 v84：777 中獎音再嗨一點，只改 777，其他音效不動
   [37] 已改 v85：只改 <title>，娛樂城改成遊戲廳，其他邏輯不動
   [38] 已改 v86：只刪頂部「每發 10 / +100」顯示，不動計分
+  [39] 已改 v87：密技搬進工程模式，主畫面密技整排消失，邏輯不動
+  [40] 已改 v88：工程模式面板可拖拉調大小，訊息紀錄區跟著變大變小
   原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
 【v44 緊急修復 - v43 的 bug】
 2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
   教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
   v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
+【v88 工程模式面板可調大小 - 其他不動】
+2026-12-12 v88：只改工程模式面板大小，遊戲邏輯不動。
+  原因：訊息紀錄區固定 240px，紀錄多就一直要捲，拉不動。
+  改法：#engPanel 加 resize:both + overflow:auto + min-width:280px + min-height:200px + max-height:92vh，右下角拖著拉大拉小；#engLog 改 flex:1 + min-height:120px，跟著面板變大變小；engToggle 開啟時 display 從 block 改成 flex，紀錄區才會跟著長高。按鈕、密技、FPS、紀錄邏輯都不動。
+  測法：重開後左上角應顯示 v88。按 Ctrl+Shift+E 開工程模式，拖右下角拉大，紀錄區要跟著變大；縮到最小，按鈕還要看得到、點得到。F12 Console 玩 1 分鐘完全沒紅字才算通過。
+【v87 密技搬進工程模式 - 邏輯不動】
+2026-12-12 v87：只搬密技位置，密技邏輯不動。
+  原因：主畫面第二排所有人一開遊戲就看到密技，太明顯。
+  改法：主畫面刪密技那排的「密技：」+ 輸入框 + 送出 + 訊息，只留「給蓋茲一罐啤酒」那排；工程模式 #engPanel 裡 engCounts 下面新增一排密技，cheatInput / cheatBtn / cheatMsg 三個 id 不變，useCheat() 完全不動。答案、+10000、錯誤訊息、按 Enter 送出都不變。
+  測法：重開後左上角應顯示 v87。沒開工程模式，主畫面不該看到密技；按 Ctrl+Shift+E 開工程模式，裡面要看到密技輸入框，輸入正確答案要 +10000、錯誤要顯示密技錯誤。F12 Console 玩 1 分鐘完全沒紅字才算通過。
 【v86 只刪頂部「每發 10 / +100」顯示 - 不動計分】
 2026-12-12 v86：只刪第 324 行頂部欄那個 <span>每發 10 / +100</span>，其他不動。
   原因：那句顯示是錯的，現在普通魚是 +50 不是 +100，留著誤導。刪的是顯示，不是規則。
@@ -304,10 +316,10 @@
 @media(max-width:600px){.fish{font-size:42px}}
 
 /* [v62] 工程模式面板：左下角，不擋砲台，預設隱藏 */
-#engPanel{position:fixed;left:12px;bottom:12px;width:360px;max-width:92vw;z-index:99;background:rgba(0,0,0,.82);color:#e8f5e9;border:1px solid #4caf50;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:hidden}
+#engPanel{position:fixed;left:12px;bottom:12px;width:360px;max-width:92vw;max-height:92vh;z-index:99;background:rgba(0,0,0,.82);color:#e8f5e9;border:1px solid #4caf50;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:auto;resize:both;min-width:280px;min-height:200px;flex-direction:column}
 #engHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#1b5e20;font-weight:800}
 #engHead button{background:#fff;color:#222;border:0;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
-#engLog{max-height:240px;overflow:auto;padding:6px 8px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+#engLog{flex:1;min-height:120px;overflow:auto;padding:6px 8px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 #engLog .err{color:#ff8a80}
 .fish.whaleboss .fishname{position:absolute;left:50%;top:-38px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .whaleBar{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:140px;height:10px;background:rgba(0,0,0,.6);border-radius:999px;overflow:hidden;pointer-events:none}
@@ -333,12 +345,8 @@
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 .fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
 <audio id="bgm" src="bgm_game.mp3" loop preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v86</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v88</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
-<span style="font-size:14px">密技：</span>
-<input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="padding:7px 10px;border-radius:999px;border:none;outline:none;width:260px;font-size:14px">
-<button id="cheatBtn" style="padding:7px 14px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer">送出</button>
-<span id="cheatMsg" style="font-size:13px;color:#ffe082;min-width:90px"></span>
 <span id="kaijiBar" style="display:inline-flex;gap:8px;align-items:center;visibility:hidden">
 <span style="font-size:14px">🍺 沒錢了？</span>
 <button id="beerBtn" style="padding:7px 14px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer">給蓋茲一罐啤酒</button>
@@ -349,7 +357,7 @@
 
 <div id="cannon"><div id="barrelWrap"><div id="barrel"></div></div><div id="cannonBase"></div></div>
 </div>
-<div id="engPanel"><div id="engHead"><span>工程模式 <span id="engFps">FPS --</span></span><span><button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engLog"></div></div>
+<div id="engPanel"><div id="engHead"><span>工程模式 <span id="engFps">FPS --</span></span><span><button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engCheat" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 8px;border-top:1px solid #2e7d32;border-bottom:1px solid #2e7d32"><span>密技：</span><input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="flex:1;min-width:120px;padding:5px 8px;border-radius:999px;border:none;outline:none;font-size:12px"><button id="cheatBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer;font-size:12px">送出</button><span id="cheatMsg" style="font-size:12px;color:#ffe082;min-width:60px"></span></div><div id="engLog"></div></div>
 <script>
 let coins=1000,kills=0,rapidUntil=0,spreadUntil=0;
 /* [v76] 鯨魚 Boss 累積門檻：totalEarned 只在 killFish 加分時累加，只增不減 */
@@ -390,7 +398,7 @@ function engLog(msg,isErr){
 function engToggle(){
   engOn=!engOn;
   let p=document.getElementById('engPanel');
-  if(p) p.style.display=engOn?'block':'none';
+  if(p) p.style.display=engOn?'flex':'none';
   if(engOn) engLog('工程模式開啟');
 }
 function engTick(){
