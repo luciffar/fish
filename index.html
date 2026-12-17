@@ -42,8 +42,18 @@
 @media(max-width:600px){.fish{font-size:42px}}
 
 /* [v62] DEV面板：左下角，不擋砲台，預設隱藏 */
-#engPanel{position:fixed;left:12px;bottom:12px;width:360px;max-width:92vw;max-height:92vh;z-index:99;background:rgba(0,0,0,.82);color:#e8f5e9;border:1px solid #4caf50;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:auto;resize:both;min-width:280px;min-height:200px;flex-direction:column}
-#engHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#1b5e20;font-weight:800}
+/* [v94] DEV面板：預設左邊1/3螢幕寬滿高，可拖動標題列、右下角拉大小；為什麼=舊版固定左下小框看紀錄不方便；測法=叫出占左1/3、拖標題移動、拉右下角縮放、關閉重開回預設 */
+#engPanel{position:fixed;left:0;top:0;width:33.333vw;height:100dvh;z-index:99;background:rgba(0,0,0,.88);color:#e8f5e9;border-right:1px solid #4caf50;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:hidden;resize:both;min-width:240px;min-height:200px;max-width:96vw;max-height:100dvh;flex-direction:column}
+#pauseOverlay{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(2,16,38,.45);cursor:pointer;text-align:center}
+#pauseOverlay .pauseBig{font-size:44px;font-weight:900;text-shadow:0 3px 12px #000}
+#pauseOverlay .pauseHint{font-size:15px;color:#cfe8ff;text-shadow:0 2px 8px #000}
+#devGate{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#devGate.open{display:flex}
+.devGateBox{background:#0a1e46;border:2px solid #4caf50;border-radius:14px;padding:18px;text-align:center;color:#e8f5e9;font-family:ui-monospace,monospace}
+.devGateBox input{display:block;margin:12px auto;padding:8px 12px;border-radius:999px;border:1px solid #4caf50;background:#04102a;color:#fff;text-align:center;font-size:16px;outline:none}
+.devGateBox button{background:#fff;color:#222;border:0;border-radius:999px;padding:6px 16px;cursor:pointer;font-weight:800;margin:0 4px}
+#devMsg{min-height:20px;margin-top:8px;color:#ffab91;font-size:13px}
+#engHead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#1b5e20;font-weight:800;cursor:move;user-select:none;touch-action:none}
 #engHead button{background:#fff;color:#222;border:0;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
 #engLog{flex:1;min-height:120px;overflow:auto;padding:6px 8px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
 #engLog .err{color:#ff8a80}
@@ -93,12 +103,20 @@
 .luciBtn.blue{background:#8fd0ff}
 .luciWarn{color:#ffab91;font-weight:800;line-height:1.5}
 #saveCodeOut,#saveCodeIn{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #8fd0ff;background:#04102a;color:#cfe8ff;padding:9px;font-size:12px;word-break:break-all}
-body.cos-cannon-bronze #cannonBase{background:linear-gradient(#b07a45,#6d4423);border-color:#3e2723}
-body.cos-cannon-bronze #barrel{background:linear-gradient(#cd8f52,#795548)}
-body.cos-cannon-silver #cannonBase{background:linear-gradient(#eceff1,#90a4ae);border-color:#455a64}
-body.cos-cannon-silver #barrel{background:linear-gradient(#ffffff,#b0bec5)}
-body.cos-cannon-gold #cannonBase{background:linear-gradient(#ffe082,#ffb300);border-color:#ff8f00;box-shadow:0 0 22px rgba(255,213,74,.85)}
-body.cos-cannon-gold #barrel{background:linear-gradient(#fff8e1,#ffc107)}
+/* [v94] 砲台造型差異化：為什麼=商城三座砲台原本只換色；改成什麼=純CSS裝飾（鉚釘/鰭片光條/皇冠星徽+發光、砲管逐級變寬），瞄準旋轉與判定不動，卸下class移除即恢復預設；測法=逐座裝備看造型、卸下回原樣 */
+body.cos-cannon-bronze #cannonBase{background:radial-gradient(circle at 10px 10px,#e8b07d 3px,#5d3a1a 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) 10px,#e8b07d 3px,#5d3a1a 4px,transparent 5px),radial-gradient(circle at 10px calc(100% - 10px),#e8b07d 3px,#5d3a1a 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#e8b07d 3px,#5d3a1a 4px,transparent 5px),linear-gradient(#b07a45,#6d4423);border:5px solid #3e2723}
+body.cos-cannon-bronze #barrel{width:28px;background:linear-gradient(#cd8f52,#795548);border-color:#3e2723}
+body.cos-cannon-bronze #barrel:after{width:34px;background:#4e342e}
+body.cos-cannon-silver #cannonBase{background:linear-gradient(90deg,transparent 0 38%,rgba(129,212,250,.95) 46% 54%,transparent 62%),linear-gradient(#eceff1,#90a4ae);border-color:#455a64;box-shadow:0 6px 10px rgba(0,0,0,.5),0 0 14px rgba(129,212,250,.75)}
+body.cos-cannon-silver #cannon:before,body.cos-cannon-silver #cannon:after{content:"";position:absolute;bottom:4px;width:26px;height:34px;background:linear-gradient(#eceff1,#78909c);border:3px solid #455a64;z-index:-1}
+body.cos-cannon-silver #cannon:before{left:-20px;clip-path:polygon(100% 0,0 100%,100% 100%);border-radius:0 0 0 10px}
+body.cos-cannon-silver #cannon:after{right:-20px;clip-path:polygon(0 0,100% 100%,0 100%);border-radius:0 0 10px 0}
+body.cos-cannon-silver #barrel{width:32px;background:linear-gradient(#ffffff,#b0bec5);border-color:#455a64;box-shadow:0 0 12px rgba(129,212,250,.9)}
+body.cos-cannon-silver #barrel:after{width:38px;background:#37474f}
+body.cos-cannon-gold #cannonBase{background:linear-gradient(#ffe082,#ffb300);border:4px solid #ff8f00;box-shadow:0 0 34px rgba(255,213,74,.95),0 0 12px rgba(255,143,0,.9)}
+body.cos-cannon-gold #cannonBase:after{content:"👑";position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:22px;text-shadow:0 0 10px rgba(255,213,74,.95);pointer-events:none}
+body.cos-cannon-gold #barrel{width:36px;background:linear-gradient(#fff8e1,#ffc107);border-color:#ff8f00;box-shadow:0 0 16px rgba(255,213,74,.9)}
+body.cos-cannon-gold #barrel:after{width:42px;background:#e65100}
 body.cos-bullet-ice .bullet{background:#b3e5fc;border-color:#039be5;box-shadow:0 0 14px 4px #4fc3f7}
 body.cos-bullet-violet .bullet{background:#e1bee7;border-color:#8e24aa;box-shadow:0 0 16px 5px #ba68c8}
 body.cos-bullet-rainbow .bullet{background:#ffe082;border-color:#ff4081;box-shadow:0 0 16px 5px #ff80ab;animation:luciHue .7s linear infinite}
@@ -110,7 +128,7 @@ body.cos-frame-star #game{box-shadow:inset 0 0 0 6px #ffd54a,inset 0 0 54px rgba
 </style>
 </head><body>
 <audio id="bgm" src="bgm_game.mp3" preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v93</div><span id="shopBadge" style="display:none;background:rgba(255,213,74,.2);border:1px solid #ffd54a;color:#ffe082;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px"></span><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><button id="saveBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ff8a80;background:#c62828;color:#fff;cursor:pointer;font-size:14px;font-weight:900">💾 手動存檔</button><button id="loadBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">📂 讀檔</button><button id="shopBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ffd54a;background:rgba(255,213,74,.18);color:#ffe082;cursor:pointer;font-size:14px;font-weight:900">🛒 商城</button><input id="loadFile" type="file" accept=".json,application/json" style="display:none"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v94</div><span id="shopBadge" style="display:none;background:rgba(255,213,74,.2);border:1px solid #ffd54a;color:#ffe082;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px"></span><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="pauseBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">⏸ 暫停</button><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><button id="saveBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ff8a80;background:#c62828;color:#fff;cursor:pointer;font-size:14px;font-weight:900">💾 手動存檔</button><button id="loadBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">📂 讀檔</button><button id="shopBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ffd54a;background:rgba(255,213,74,.18);color:#ffe082;cursor:pointer;font-size:14px;font-weight:900">🛒 商城</button><input id="loadFile" type="file" accept=".json,application/json" style="display:none"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span id="kaijiBar" style="display:inline-flex;gap:8px;align-items:center;visibility:hidden">
 <span style="font-size:14px">🍺 沒錢了？</span>
@@ -123,8 +141,9 @@ body.cos-frame-star #game{box-shadow:inset 0 0 0 6px #ffd54a,inset 0 0 54px rgba
 
 <div id="companion"><div id="companionSpeech">一起打魚吧！</div><div id="companionFace">🍓</div><br><span id="companionName">小莓</span></div>
 <div id="cannon"><div id="barrelWrap"><div id="barrel"></div></div><div id="cannonBase"></div></div>
+<div id="pauseOverlay"><div class="pauseBig">⏸ 已暫停</div><div class="pauseHint">按空白鍵或點畫面繼續</div></div>
 </div>
-<div id="engPanel"><div id="engHead"><span>DEV <span id="engFps">FPS --</span></span><span><button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engCheat" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 8px;border-top:1px solid #2e7d32;border-bottom:1px solid #2e7d32"><span>密技：</span><input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="flex:1;min-width:120px;padding:5px 8px;border-radius:999px;border:none;outline:none;font-size:12px"><button id="cheatBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer;font-size:12px">送出</button><span id="cheatMsg" style="font-size:12px;color:#ffe082;min-width:60px"></span></div><div id="engLog"></div></div>
+<div id="engPanel"><div id="engHead"><span>DEV <span id="engFps">FPS --</span></span><span><button id="engFontMinus" type="button">A−</button> <button id="engFontPlus" type="button">A+</button> <button id="engAddCoins" type="button">+1,000,000 金幣</button> <button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engLog"></div></div>
 
 <div id="shopModal" class="luciModal"><div class="luciPanel">
 <button class="luciClose" id="shopCloseBtn" type="button">✕ 關閉</button>
@@ -188,12 +207,199 @@ function engLog(msg,isErr){
   while(box.children.length>100){box.removeChild(box.firstChild);}
   box.scrollTop=box.scrollHeight;
 }
-function engToggle(){
-  engOn=!engOn;
-  let p=document.getElementById('engPanel');
-  if(p) p.style.display=engOn?'flex':'none';
-  if(engOn) engLog('DEV開啟');
+/* [v94] DEV密碼門+暫停+面板拖動縮放+字體+加幣：為什麼=DEV原本無密碼、面板固定小框、遊戲無暫停；改成什麼=附加閘門與開關，不改遊戲邏輯與數值；測法=輸錯密碼面板不開、輸對開、空白暫停/繼續、拖標題移動、A-/A+調字 */
+var devVerified=false;
+var DEV_SALT="bHVjaWZmYXItZ2Vtc3RvbmUtZW5n";
+var DEV_HASH="mcISXcb7yTw8uuISIWU0O1qc68njRhZv1LHMS3WpJMQ=";
+function devB64ToBytes(b64){
+  var bin=atob(b64),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
 }
+function devBytesToB64(bytes){
+  var bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin);
+}
+function devVerify(pw){
+  if(!window.crypto||!crypto.subtle)return Promise.resolve(false);
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(km){
+    return crypto.subtle.deriveBits(
+      {name:"PBKDF2",hash:"SHA-256",salt:devB64ToBytes(DEV_SALT),iterations:100000},
+      km,256);
+  }).then(function(bits){
+    return devBytesToB64(new Uint8Array(bits))===DEV_HASH;
+  }).catch(function(){return false;});
+}
+var devGate=document.createElement("div");
+devGate.id="devGate";
+devGate.innerHTML='<div class="devGateBox"><div style="color:#a5d6a7;font-weight:900;font-size:18px">DEV</div>'
+  +'<input id="devPw" type="password" inputmode="numeric" autocomplete="off" aria-label="密碼">'
+  +'<div><button id="devOk" type="button">確認</button>'
+  +'<button id="devCancel" type="button">取消</button></div>'
+  +'<div id="devMsg"></div></div>';
+document.body.appendChild(devGate);
+function engPanelReset(){
+  var p=document.getElementById('engPanel');
+  if(!p)return;
+  p.style.left='0px';
+  p.style.top='0px';
+  p.style.width='33.333vw';
+  p.style.height='100dvh';
+}
+function engOpenPanel(){
+  engOn=true;
+  var p=document.getElementById('engPanel');
+  engPanelReset();
+  applyEngFont();
+  if(p)p.style.display='flex';
+  engLog('DEV開啟');
+}
+function engClosePanel(){
+  engOn=false;
+  var p=document.getElementById('engPanel');
+  if(p)p.style.display='none';
+}
+function engToggle(){
+  if(engOn){engClosePanel();return;}
+  if(devVerified){engOpenPanel();return;}
+  document.getElementById('devMsg').textContent='';
+  document.getElementById('devPw').value='';
+  devGate.classList.add('open');
+  setTimeout(function(){document.getElementById('devPw').focus();},30);
+}
+function devTryLogin(){
+  var pw=document.getElementById('devPw').value;
+  var msg=document.getElementById('devMsg');
+  if(!window.crypto||!crypto.subtle){
+    msg.textContent='這個瀏覽器不支援密碼驗證，請用 https 開啟。';
+    return;
+  }
+  msg.textContent='驗證中…';
+  devVerify(pw).then(function(ok){
+    if(ok){
+      devVerified=true;
+      devGate.classList.remove('open');
+      engOpenPanel();
+    }else{
+      msg.textContent='密碼錯誤。';
+    }
+  });
+}
+document.getElementById('devOk').addEventListener('click',devTryLogin);
+document.getElementById('devCancel').addEventListener('click',function(){
+  devGate.classList.remove('open');
+});
+document.getElementById('devPw').addEventListener('keydown',function(e){
+  if(e.key==='Enter')devTryLogin();
+  if(e.key==='Escape')devGate.classList.remove('open');
+});
+/* [v94] DEV字體大小：11-20px，存 localStorage 自己的 key，不進遊戲存檔格式 */
+var engFontSize=12;
+try{
+  var savedFont=parseInt(localStorage.getItem('luciffar-fish-dev-font'),10);
+  if(savedFont>=11&&savedFont<=20)engFontSize=savedFont;
+}catch(e){}
+function clampEngFont(v){
+  return Math.max(11,Math.min(20,v));
+}
+function applyEngFont(){
+  var log=document.getElementById('engLog');
+  if(log)log.style.fontSize=engFontSize+'px';
+}
+function setEngFont(v){
+  engFontSize=clampEngFont(v);
+  applyEngFont();
+  try{localStorage.setItem('luciffar-fish-dev-font',String(engFontSize));}catch(e){}
+}
+document.getElementById('engFontMinus').addEventListener('click',function(){setEngFont(engFontSize-1);});
+document.getElementById('engFontPlus').addEventListener('click',function(){setEngFont(engFontSize+1);});
+/* [v94] DEV加幣：立刻入帳+同步畫面+自動存檔+寫一筆紀錄 */
+document.getElementById('engAddCoins').addEventListener('click',function(){
+  coins+=1000000;
+  if(typeof syncCoinsUI==='function'){syncCoinsUI();}
+  else{document.getElementById('coins').textContent=coins;}
+  if(typeof autoSaveGame==='function'){autoSaveGame();}
+  engLog('DEV +1,000,000 金幣，餘額 '+coins);
+});
+/* [v94] DEV面板拖動：抓標題列移動，面板外不擋遊戲輸入 */
+(function(){
+  var head=document.getElementById('engHead');
+  var panel=document.getElementById('engPanel');
+  if(!head||!panel)return;
+  var drag=null;
+  head.addEventListener('pointerdown',function(e){
+    if(e.target&&e.target.tagName==='BUTTON')return;
+    var r=panel.getBoundingClientRect();
+    drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    try{head.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  head.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    panel.style.left=Math.max(0,Math.min(window.innerWidth-80,e.clientX-drag.dx))+'px';
+    panel.style.top=Math.max(0,Math.min(window.innerHeight-40,e.clientY-drag.dy))+'px';
+  });
+  head.addEventListener('pointerup',function(){drag=null;});
+  head.addEventListener('pointercancel',function(){drag=null;});
+})();
+/* [v94] 暫停：空白鍵/頂欄按鈕/點遮罩切換；凍結主迴圈與各計時器，恢復時把時間戳往後推，避免爆出怪與Buff跳秒 */
+var gamePaused=false;
+var pauseStartedAt=0;
+function isTypingTarget(t){
+  if(!t)return false;
+  var tag=(t.tagName||'').toUpperCase();
+  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t.isContentEditable===true;
+}
+function setPaused(on){
+  if(on===gamePaused)return;
+  var overlay=document.getElementById('pauseOverlay');
+  var btn=document.getElementById('pauseBtn');
+  if(on){
+    gamePaused=true;
+    pauseStartedAt=Date.now();
+    if(typeof isHolding!=='undefined')isHolding=false;
+    if(typeof fireTimer!=='undefined'&&fireTimer){clearInterval(fireTimer);fireTimer=null;}
+    if(overlay)overlay.style.display='flex';
+    if(btn)btn.textContent='▶ 繼續';
+  }else{
+    var dur=Date.now()-pauseStartedAt;
+    gamePaused=false;
+    if(typeof FISH_TYPES!=='undefined'){
+      for(var i=0;i<FISH_TYPES.length;i++){FISH_TYPES[i]._last+=dur;}
+    }
+    if(rapidUntil>pauseStartedAt)rapidUntil+=dur;
+    if(spreadUntil>pauseStartedAt)spreadUntil+=dur;
+    if(typeof lastBossAt!=='undefined'&&lastBossAt>0)lastBossAt+=dur;
+    if(typeof lastKingAt!=='undefined'&&lastKingAt>0)lastKingAt+=dur;
+    if(typeof lastStealAt!=='undefined'&&lastStealAt>0)lastStealAt+=dur;
+    if(overlay)overlay.style.display='none';
+    if(btn)btn.textContent='⏸ 暫停';
+    if(typeof restartFireLoop==='function'&&typeof autoOn!=='undefined'&&autoOn){restartFireLoop();}
+  }
+}
+function togglePause(){
+  setPaused(!gamePaused);
+}
+/* [v94] 暫停期間延後執行：拉霸等計時器回呼先等恢復再跑 */
+function whenNotPaused(fn){
+  return function(){
+    if(gamePaused){setTimeout(whenNotPaused(fn),150);return;}
+    fn();
+  };
+}
+document.getElementById('pauseBtn').addEventListener('click',function(){togglePause();});
+document.getElementById('pauseOverlay').addEventListener('click',function(e){
+  e.stopPropagation();
+  setPaused(false);
+});
+document.addEventListener('keydown',function(e){
+  if(e.code==='Space'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(isTypingTarget(e.target))return;
+    e.preventDefault();
+    if(!e.repeat)togglePause();
+  }
+});
 function engTick(){
   let now=Date.now();
   let dt=now-engLastFpsTime;
@@ -253,7 +459,7 @@ document.getElementById('engKillBossBtn').addEventListener('click',function(){
 
 function fireInterval(){return Date.now()<rapidUntil?200:400}
 let prevRapidOn=false; /* [v45] 記上一幀有沒有射速 buff，用來偵測 buff 剛結束 */
-function updateBuff(){let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none';if(prevRapidOn&&left===0&&typeof autoOn!=='undefined'&&typeof isHolding!=='undefined'&&typeof restartFireLoop==='function'&&(autoOn||isHolding)){restartFireLoop();}prevRapidOn=left>0; /* [v45] buff 剛結束且還在連發時自動重開，等於自動點一下 */let sl=Math.max(0,Math.ceil((spreadUntil-Date.now())/1000));let sb=document.getElementById('spreadBadge');if(sl>0){sb.style.display='block';document.getElementById('spreadSec').textContent=sl}else sb.style.display='none';if(!engPrevSpreadOn&&sl>0){engLog('紅魚 Buff 開始：V 字雙排，剩 '+sl+' 秒');}if(engPrevSpreadOn&&sl===0){engLog('紅魚 Buff 結束：變回單排');}engPrevSpreadOn=sl>0;}
+function updateBuff(){if(gamePaused)return;let left=Math.max(0,Math.ceil((rapidUntil-Date.now())/1000));let b=document.getElementById('buffBadge');if(left>0){b.style.display='block';document.getElementById('buffSec').textContent=left}else b.style.display='none';if(prevRapidOn&&left===0&&typeof autoOn!=='undefined'&&typeof isHolding!=='undefined'&&typeof restartFireLoop==='function'&&(autoOn||isHolding)){restartFireLoop();}prevRapidOn=left>0; /* [v45] buff 剛結束且還在連發時自動重開，等於自動點一下 */let sl=Math.max(0,Math.ceil((spreadUntil-Date.now())/1000));let sb=document.getElementById('spreadBadge');if(sl>0){sb.style.display='block';document.getElementById('spreadSec').textContent=sl}else sb.style.display='none';if(!engPrevSpreadOn&&sl>0){engLog('紅魚 Buff 開始：V 字雙排，剩 '+sl+' 秒');}if(engPrevSpreadOn&&sl===0){engLog('紅魚 Buff 結束：變回單排');}engPrevSpreadOn=sl>0;}
 setInterval(updateBuff,200);
 /* [v62] 金魚 Buff 開始/結束追蹤：每 200ms 看一次 rapidUntil，不動 updateBuff 本身 */
 let engPrevRapid=false;
@@ -297,6 +503,7 @@ function explodeEmoji(cx,cy){
   tick();explodeTimer=setInterval(tick,200);
 }
 function spawnBubble(){
+if(gamePaused)return;
 let b=poolTake(bubblePool);
 if(!b) return;
 if(b._poolTimer) clearTimeout(b._poolTimer);
@@ -345,7 +552,7 @@ function updateBullets(){
     let r=game.getBoundingClientRect();if(item.bx<-20||item.bx>r.width+20||item.by<-20||item.by>r.height+20){activeBullets=activeBullets.filter(function(o){return o!==item;});b.remove();}
   }
 }
-function mainLoop(now){engFrames++;updateFish(now);updateBullets();requestAnimationFrame(mainLoop);}
+function mainLoop(now){engFrames++;if(!gamePaused){updateFish(now);updateBullets();}requestAnimationFrame(mainLoop);}
 requestAnimationFrame(mainLoop);
 // [v48] B 分層
 // [v49] 陰影改 text-shadow
@@ -401,7 +608,7 @@ const DECOR=[
 function buildDecorations(){for(let i=0;i<DECOR.length;i++){let d=DECOR[i];let o=document.createElement('div');o.className='decor'+(d.sway===1?' sway':d.sway===2?' swayBig':'');o.style.left=d.l+'%';o.style.bottom=d.b+'px';o.style.fontSize=d.s+'px';let inner=document.createElement('span');inner.className='decorInner';inner.textContent=d.e;o.appendChild(inner);game.appendChild(o);}}
 buildDecorations();
 spawnFish();spawnFish();spawnFish();spawnSeafood();
-setInterval(function(){let now=Date.now();for(let i=0;i<FISH_TYPES.length;i++){let t=FISH_TYPES[i];if(now-t._last>=t.interval){spawnFishType(t);}}},200);
+setInterval(function(){if(gamePaused)return;let now=Date.now();for(let i=0;i<FISH_TYPES.length;i++){let t=FISH_TYPES[i];if(now-t._last>=t.interval){spawnFishType(t);}}},200);
 function aim(e){
  let r=game.getBoundingClientRect();let cx=e.clientX-r.left,cy=e.clientY-r.top;
  let gx=r.width/2,gy=r.height-48;let ang=Math.atan2(cx-gx,-(cy-gy))*180/Math.PI;wrap.style.transform=`translateX(-50%) rotate(${Math.max(-65,Math.min(65,ang))}deg)`;
@@ -413,6 +620,7 @@ let mousePos={x:innerWidth/2,y:100}, isHolding=false, autoOn=false, fireTimer=nu
 let autoBox=document.getElementById('autoFire');
 autoBox.addEventListener('change',()=>{autoOn=autoBox.checked;restartFireLoop()});
 function fireOnce(){
+ if(gamePaused)return;
  if(coins<10){if(autoOn){autoOn=false;autoBox.checked=false;restartFireLoop();showMsg('金幣不足，自動連發已關閉')}else showMsg('金幣不足！');return}
  coins-=10;document.getElementById('coins').textContent=coins;sfxFire();
  let r=game.getBoundingClientRect();let gx=r.width/2,gy=r.height-48;
@@ -428,6 +636,7 @@ function fireOnce(){
 }
 function restartFireLoop(){
  if(fireTimer) clearInterval(fireTimer);
+ if(gamePaused){fireTimer=null;return;}
  if(autoOn||isHolding){fireOnce();fireTimer=setInterval(fireOnce,fireInterval())}
 }
 game.addEventListener('mousedown',e=>{let r=game.getBoundingClientRect();mousePos={x:e.clientX-r.left,y:e.clientY-r.top};isHolding=true;restartFireLoop()});
@@ -451,30 +660,13 @@ function killFish(f){let engCoinsBefore=coins;let engDebtBefore=debt;sfxCoin();f
  if(f._kind==='king'){kingAlive=false;debt=0;coins+=5000;document.getElementById('coins').textContent=coins;updateDebtUI();showMsg('👑 金魚王打死了！欠款歸零 +5000！')}
  if(f._isGold){rapidUntil=Date.now()+10000;updateBuff();restartFireLoop();showMsg('金魚！射速 x2，10 秒!');}
  if(f._isRed){spreadUntil=Date.now()+10000;updateBuff();showMsg('紅魚！V 字雙排 10 秒!');}
- if(f._kind==='whaleboss'){whaleBossAlive=false;setTimeout(function(){showSlotMachine();},3000);}
+ if(f._kind==='whaleboss'){whaleBossAlive=false;setTimeout(whenNotPaused(function(){showSlotMachine();}),3000);}
  kills++;
  let reward=f._score||100;
- /* [v76] 累積賺多少：只算打死魚的 reward，密技 / 啤酒 / 金魚王額外獎勵不算 */
+ /* [v76] 累積賺多少：只算打死魚的 reward，啤酒 / 金魚王額外獎勵不算 */
  totalEarned+=reward;
  if(totalEarned>=nextWhaleAt&&!whaleBossAlive){nextWhaleAt+=50000;spawnWhaleBoss(false);}
  if(debt>0){let repay=Math.min(debt,50);debt-=repay;coins+=reward;if(repay>0) showMsg('打魚 +'+reward+'，自動還帝i集團 '+repay);}else coins+=reward;document.getElementById('coins').textContent=coins;document.getElementById('kills').textContent=kills;engLog('打死 '+engName(f)+'，+'+reward+'，金幣 '+engCoinsBefore+' → '+coins+'，欠款 '+engDebtBefore+' → '+debt);let fpC=fishPos(f),gr=game.getBoundingClientRect();let c=poolTake(coinPool);if(c){if(c._poolTimer) clearTimeout(c._poolTimer);c.textContent='🪙'+(f._score||100);c.style.left='0px';c.style.top='0px';c.style.transform='translate('+(fpC.x)+'px,'+(fpC.y)+'px)';c.style.opacity='1';c.style.display='block';requestAnimationFrame(()=>{c.style.transform='translate('+(gr.width/2)+'px,'+(gr.height-30)+'px)';c.style.opacity='0'});c._poolTimer=setTimeout(()=>{c.style.display='none'},700);setTimeout(()=>{f.remove()},f._kind==='whaleboss'?3000:700)}else{setTimeout(()=>{f.remove()},f._kind==='whaleboss'?3000:700)}}
-
-let cheatInput=document.getElementById('cheatInput'),cheatBtn=document.getElementById('cheatBtn'),cheatMsg=document.getElementById('cheatMsg');
-function useCheat(){
-  let v=(cheatInput.value||'').trim().toLowerCase();
-  if(v==='luciffar'){
-    coins+=10000;document.getElementById('coins').textContent=coins;
-    cheatMsg.textContent='密技成功！+10000';
-    showMsg('密技成功！+10000 金幣');
-    cheatInput.value='';
-  }else{
-    cheatMsg.textContent='密技錯誤';
-    showMsg('密技錯誤');
-  }
-  setTimeout(()=>cheatMsg.textContent='',2500);
-}
-cheatBtn.addEventListener('click',useCheat);
-cheatInput.addEventListener('keydown',e=>{if(e.key==='Enter') useCheat()});
 
 let debt=0;
 function updateDebtUI(){let box=document.getElementById('debtBox');if(debt>0){box.style.display='block';document.getElementById('debt').textContent=debt}else box.style.display='none';let kb=document.getElementById('kaijiBar');kb.style.visibility=coins<100?'visible':'hidden'}
@@ -486,6 +678,7 @@ document.getElementById('beerBtn').addEventListener('click',()=>{
 });
 // 每 30 秒帝i集團討債一次：欠款 +100 利息，有錢就先扣 50 還債
 setInterval(()=>{
+ if(gamePaused)return;
  if(debt>0){
   debt+=100;
   if(coins>0){let pay=Math.min(coins,50);coins-=pay;debt-=pay;document.getElementById('coins').textContent=coins;}
@@ -496,6 +689,7 @@ setInterval(()=>{
 
 let lastStealAt=0;
 function maybeSteal(){
+ if(gamePaused)return;
  if(debt>=2000 && Date.now()-lastStealAt>30000){
   lastStealAt=Date.now();
   let stolen=Math.floor(coins*0.3);
@@ -559,14 +753,14 @@ function showSlotMachine(){
   else{for(let i=0;i<3;i++){final.push(symbols[Math.floor(Math.random()*symbols.length)]);}}
   let timers=[];
   /* [v83] A 轉動滴：每 0.15 秒滴一下，3 格都停就停 */
-  let slotTickTimer=setInterval(function(){sfxSlotTick();},150);
+  let slotTickTimer=setInterval(function(){if(gamePaused)return;sfxSlotTick();},150);
   for(let i=0;i<3;i++){
-    let tm=setInterval(function(){reels[i].textContent=symbols[Math.floor(Math.random()*symbols.length)];},80);
+    let tm=setInterval(function(){if(gamePaused)return;reels[i].textContent=symbols[Math.floor(Math.random()*symbols.length)];},80);
     timers.push(tm);
     /* [v83] B 停格咔：每一格停下來就咔一下，跟停格同一拍 */
-    setTimeout(function(){clearInterval(timers[i]);reels[i].textContent=final[i];sfxSlotStop();},600*(i+1));
+    setTimeout(whenNotPaused(function(){clearInterval(timers[i]);reels[i].textContent=final[i];sfxSlotStop();}),600*(i+1));
   }
-  setTimeout(function(){
+  setTimeout(whenNotPaused(function(){
     let reward=0;
     let label='';
     let sevens=0;
@@ -585,8 +779,8 @@ function showSlotMachine(){
     if(reward>0){coins+=reward;document.getElementById('coins').textContent=coins;}
     result.textContent=label;
     engLog('拉霸結果 '+final.join('')+'，'+label+'，金幣 '+coins);
-    setTimeout(function(){box.remove();},2500);
-  },2000);
+    setTimeout(whenNotPaused(function(){box.remove();}),2500);
+  }),2000);
 }
 /* [v76] 鯨魚 Boss：獨立生成，不進 FISH_TYPES，不算普通 / 海產上限 */
 function spawnWhaleBoss(manual){
@@ -649,6 +843,7 @@ function spawnSpecial(kind){
  registerFish(f,fromLeft?speed:-speed,3,140,function(){if(kind==='king'&&kingAlive){kingAlive=false;debt+=2000;updateDebtUI();showMsg('💀 金魚王跑了！欠帝i +2000！');}if(kind==='boss'){bossAlive=false;}});
 }
 setInterval(()=>{
+ if(gamePaused)return;
  if(debt>=5000 && !document.querySelector('.debtfish') && Math.random()<0.5){spawnSpecial('debtfish');showMsg('🦈 討債魚出現！打死減債 200！')}
  if(debt>=10000 && !bossAlive && Date.now()-lastBossAt>60000){bossAlive=true;lastBossAt=Date.now();spawnSpecial('boss');showMsg('💀 討債 BOSS 魚來了！打死還一半欠款！')}
  if(debt>=20000 && !kingAlive && Date.now()-lastKingAt>90000){kingAlive=true;lastKingAt=Date.now();spawnSpecial('king');showMsg('👑 金魚王出現！打死欠款歸零 +5000！跑掉就 +2000！')}
@@ -693,6 +888,7 @@ function sfxCoinAt(fq,delay){playVoice('coin',fq,fq*1.3,0.15,0.10,delay);}
 function sfxSlotJackpot(){let freqs=[880,990,1100,1320,1560,1760,2093];for(let i=0;i<7;i++){sfxDangAt(freqs[i],i*0.18);}let coins=[1320,1560,1760,2093,2637,3136,3520,3950];for(let i=0;i<8;i++){sfxCoinAt(coins[i],0.09+i*0.16);}sfxDangAt(2093,1.35);sfxCoinAt(3950,1.45);sfxCoinAt(3520,1.60);}
 
 function spawnGlassFish(){
+  if(gamePaused)return;
   if(document.querySelector('.glassfish')) return;
   let f=document.createElement('div');f.className='fish glassfish';
   let icon=document.createElement('span');icon.className='fishicon';icon.textContent='🐡';
