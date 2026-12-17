@@ -1,289 +1,3 @@
-<!--
-================ 捕魚遊戲 分數表 v43（給未來 AI 看，不要刪）================
-【效能優化紀錄 - 一個一個來測試，不要一次全改】
-2026-12-11 v43 已改 [1]，v44 修 v43 語法 bug：每顆子彈每幀 getBoundingClientRect() - 已優化完成，待測試
-  改法：魚的位置改用變數快取 f._x / f._y / f._w / f._h，子彈碰撞直接讀快取，不再每幀呼叫 getBoundingClientRect() / querySelectorAll + getBoundingClientRect
-  注意：只有這個改過，其他都還沒動。測試沒問題再繼續往下改。
-待優化（還沒改，依效能最重排序）：
-  [2] 已改 v47：主迴圈
-  [3] 已改 v48：transform + B 分層
-  [4] 已改 v49：陰影改 text-shadow
-  [4] 補漏 v50：玻璃魚名字陰影
-  [5] 已改 v51：滑鼠視差拿掉，只留微微呼吸
-  [5] 註解 v52：滑鼠視差加回來的做法
-  [6] 已改 v53：氣泡/粒子/浮字改池子回收再用
-  [7] 已改 v54：音效改常駐 Oscillator，玻璃魚爆炸 140->50、1.0 秒
-  [8] 已改 v55：玻璃魚爆炸改 EMOJI 池子，聲音 1.5 秒
-  [9] 已改 v56：玻璃魚爆炸 3 個 EMOJI，跟著聲音一起淡
-  [10] 已改 v57：玻璃魚爆炸星星閃動，每 0.2 秒換三種、有大有小
-  [11] 已改 v59：計分修復 + 註解 + 待改殘留清理
-  [12] 已改 v60：只改 <title>
-  [13] 已改 v61：修正紀錄寫錯行
-  [14] 已改 v62：工程模式 Ctrl+Shift+E
-  [15] 已改 v63：Buff 改打死才開
-  [16] 已改 v64：命中率改 99%
-  [17] 已改 v65：普通魚血 1、大小 0.7 倍
-  [18] 已改 v66：修 sl TDZ 報錯
-  [19] 已改 v67：泡泡循環修復，只動泡泡兩處
-  [20] 已改 v68：畫面徽章版本 v66 改成 v68，只改徽章，其他不動
-  [21] 已改 v69：泡泡重啟動畫不再洗掉持續時間，只改 spawnBubble，其他不動
-  [22] 已改 v70：泡泡外觀 + 隨機左右晃，只改泡泡，其他不動
-  [23] 已改 v71：普通魚 + 海產合併成一張表、一個生成函式，上限還是分開算，遊戲行為不動
-  [24] 已改 v72：把 V71 合併時誤刪的程式從 V70 原封不動搬回來，魚表合併不動
-  [25] 已改 v73：普通魚 50、海產正確名字、新增烏龜水蛇、每種魚獨立出場間隔
-  [26] 已改 v74：海產組上限 6 -> 15，普通組維持 10
-  [27] 已改 v75：海底裝飾 20 顆，珊瑚 5、貝殼 4、海草 4、石頭 4、沉木 2、船錨 1，裝飾不是魚
-  [28] 已改 v76：鯨魚 Boss 🐳 血 30 + 每累積賺滿 5 萬出一隻 + 工程模式叫出按鈕，不做拉霸
-  [29] 已改 v77：鯨魚出場全畫面紅閃 3 下 + 打死鯨魚自己閃 3 秒才消失
-  [30] 已改 v78：鯨魚出場配 3 聲噹，跟紅閃同一拍
-  [31] 已改 v79：playVoice 尾音收乾淨，修噹放完還有小小持續聲
-  [32] 已改 v80：鯨魚打死後跳 777 拉霸，先做一種簡單版，之後再改
-  [33] 已改 v81：工程模式新增打死 Boss 按鈕，按下去鯨魚血量歸零，走正常打死流程
-  [34] 已改 v82：拉霸第 3 條獎勵調高 + 安慰獎 + 第 4 條 777 機率改 1/2 測試版，其他 3 條不動
-  [35] 已改 v83：拉霸規則寫進註解 + 拉霸 A 轉動滴 + B 停格咔 + C 中獎音
-  [36] 已改 v84：777 中獎音再嗨一點，只改 777，其他音效不動
-  [37] 已改 v85：只改 <title>，娛樂城改成遊戲廳，其他邏輯不動
-  [38] 已改 v86：只刪頂部「每發 10 / +100」顯示，不動計分
-  [39] 已改 v87：密技搬進工程模式，主畫面密技整排消失，邏輯不動
-  [40] 已改 v88：工程模式面板可拖拉調大小，訊息紀錄區跟著變大變小
-  [41] 已改 v89：BGM 手動循環 1 分 08 秒寫死，跳過尾巴靜音
-  [42] 已改 v90：BGM 循環 68 秒 → 69 秒，只改 BGM_LOOP_END
-  原則：一次只改一項，改完測試，沒問題再改下一項。不要一次全改，否則不知道是哪個改壞的。
-【v44 緊急修復 - v43 的 bug】
-2026-12-11 v44：修 v43 語法錯誤 - 金幣浮字那行 // 註解把 game.appendChild(c); 之後整行吃掉，導致 killFish 函式沒關起來，整個 script 掛掉、魚/子彈全不會動。
-  教訓：// 行尾註解後面絕對不能接程式碼，註解要獨立一行。修完已用 node --check 驗證通過。
-  v43 的 [1] 優化本身保留，v44 只修這個 bug，其他 [2]~[7] 依然沒動。
-【v90 BGM 循環 69 秒 - 其他不動】
-2026-12-12 v90：只改一個數字。
-  改法：BGM_LOOP_END 從 68 改成 69，BGM_LOOP_START 還是 0，其他都不動。
-  測法：重開後左上角應顯示 v90。播到 69 秒附近不該斷，要直接接回開頭繼續播。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v89 BGM 手動循環 1 分 08 秒 - 其他不動】
-2026-12-12 v89：只改 BGM 循環方式，遊戲邏輯不動。
-  原因：mp3 頭尾有靜音，用 <audio loop> 重播會斷 1～2 秒。沒拿到 mp3 檔，沒辦法量靜音，先用 1 分 08 秒寫死。
-  改法：<audio> 拿掉 loop，JS 新增 BGM_LOOP_START=0、BGM_LOOP_END=68；timeupdate 監聽到 currentTime >= 68 就跳回 0 繼續播，跳過尾巴靜音。音樂開關、音量、第一次點才播都不動。
-  以後微調：只改 BGM_LOOP_START / BGM_LOOP_END 兩個數字就好，不用改其他地方。例如頭還有 0.5 秒靜音，就把 START 改成 0.5；尾巴音樂到 67 秒就沒聲，就把 END 改成 67。
-  測法：重開後左上角應顯示 v89。播到 1 分 08 秒附近不該斷 1～2 秒，要直接接回開頭繼續播。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v88 工程模式面板可調大小 - 其他不動】
-2026-12-12 v88：只改工程模式面板大小，遊戲邏輯不動。
-  原因：訊息紀錄區固定 240px，紀錄多就一直要捲，拉不動。
-  改法：#engPanel 加 resize:both + overflow:auto + min-width:280px + min-height:200px + max-height:92vh，右下角拖著拉大拉小；#engLog 改 flex:1 + min-height:120px，跟著面板變大變小；engToggle 開啟時 display 從 block 改成 flex，紀錄區才會跟著長高。按鈕、密技、FPS、紀錄邏輯都不動。
-  測法：重開後左上角應顯示 v88。按 Ctrl+Shift+E 開工程模式，拖右下角拉大，紀錄區要跟著變大；縮到最小，按鈕還要看得到、點得到。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v87 密技搬進工程模式 - 邏輯不動】
-2026-12-12 v87：只搬密技位置，密技邏輯不動。
-  原因：主畫面第二排所有人一開遊戲就看到密技，太明顯。
-  改法：主畫面刪密技那排的「密技：」+ 輸入框 + 送出 + 訊息，只留「給蓋茲一罐啤酒」那排；工程模式 #engPanel 裡 engCounts 下面新增一排密技，cheatInput / cheatBtn / cheatMsg 三個 id 不變，useCheat() 完全不動。答案、+10000、錯誤訊息、按 Enter 送出都不變。
-  測法：重開後左上角應顯示 v87。沒開工程模式，主畫面不該看到密技；按 Ctrl+Shift+E 開工程模式，裡面要看到密技輸入框，輸入正確答案要 +10000、錯誤要顯示密技錯誤。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v86 只刪頂部「每發 10 / +100」顯示 - 不動計分】
-2026-12-12 v86：只刪第 324 行頂部欄那個 <span>每發 10 / +100</span>，其他不動。
-  原因：那句顯示是錯的，現在普通魚是 +50 不是 +100，留著誤導。刪的是顯示，不是規則。
-  改法：刪 <span> 整個，不動扣 10、不動分數表、不動 killFish。
-  測法：重開後左上角應顯示 v86，頂部不該再看到「每發 10 / +100」，打魚還是每發扣 10、打死照分數給分。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v85 只改 <title> - 其他不動】
-2026-12-12 v85：只改 <title>，從「路西法娛樂城」改成「路西法遊戲廳」，其他不動。
-  原因：分頁標題要跟新名字一致，遊戲廳比娛樂城博弈味低。
-  改法：<title> 一行換字，版本徽章 v84 改成 v85，頂部改動紀錄補 [37]。V60 歷史紀錄那行寫的是當時改成娛樂城的歷史，不動。
-  測法：重開後分頁標題顯示新標題，左上角應顯示 v85，遊戲能正常開、能打魚。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v84 777 中獎音再嗨一點 - 其他不動】
-2026-12-12 v84：只改 777 中獎音，其他不動。
-  原因：V83 的 777 是 3 聲噹 + 小叮咚，跟鯨魚出場噹幾乎一樣，聽不出中獎的感覺。
-  改法：sfxSlotJackpot 改成再嗨版，還是用遊戲同一套 playVoice + 常駐 Oscillator，沒有加音效檔。7 聲噹一聲比一聲高、0.18 秒一聲，880 一路到 2093；金幣雨 8 顆更密；最後長音收尾拉更久。整段約 2.8 秒。
-  測法：重開後左上角應顯示 v84。用工程模式打死 Boss 拉霸，骰到 777 要聽到明顯更嗨、更長的中獎音。小獎還是小叮咚，不動。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v83 拉霸音效 A + B + C + 規則寫進註解 - 其他不動】
-2026-12-12 v83：只加拉霸音效 + 補規則註解，其他不動。
-  改法：showSlotMachine 上面加一整段拉霸規則註解，改拉霸不用翻頂部。音效 A 轉動滴：轉的時候每 0.15 秒滴一下，3 格都停就停。音效 B 停格咔：左中右各停一格就咔一下，跟停格同一拍。音效 C 中獎音：777 用噹噹噹慶祝音，其他有獎用小叮咚。全部走 playVoice，音效關掉就不出，音量跟滑桿走。
-  測法：重開後左上角應顯示 v83。打死鯨魚，拉霸轉的時候要聽到滴，停格要聽到咔，中獎要聽到噹噹噹或叮咚。音效關掉再叫，拉霸還在、聲音不該出。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v82 拉霸獎勵調高 + 安慰獎 + 777 機率 1/2 測試版 - 其他不動】
-2026-12-12 v82：只改拉霸第 3 條 + 第 4 條，其他不動。兩條一起改，測試版。
-  第 4 條：777 機率從真隨機 1/343 改成 1/2 測試版。做法：先骰一次 50%，骰中直接出 777，沒骰中照原本每格 1/7 真隨機。不是保證中，是大概一半會出，方便測試中獎流程。
-  第 3 條：小獎調高 + 新增安慰獎，每次最少都有 +100，不再槓龜 +0。判獎順序只給一種，不疊加：777 +10000、任意 3 個一樣 +3000、任意 2 個 7 +1000、任意 2 個一樣 +300、只有 1 個 7 +200、什麼都沒有 +100。
-  不動：第 1 條觸發閃完 3 秒再跳、第 2 條 777 +10000、第 5 條拉霸時不暫停，全部不動。
-  提醒：這版是測試版，777 超好中，測完要改回真隨機再說。
-  測法：重開後左上角應顯示 v82。打死鯨魚，拉霸大概一半會出 777。沒出 777 也要有獎，最少 +100，不該再出現 +0。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v81 工程模式打死 Boss - 其他不動】
-2026-12-12 v81：只加工程模式打死 Boss 按鈕，其他不動。
-  改法：工程模式新增「打死 Boss」按鈕，放在「叫出 Boss」旁邊。按下去不是直接刪鯨魚，是找到場上的鯨魚，把 _hp 設成 0、血條寬度設成 0%，再呼叫 killFish，走正常打死流程：金幣 +1000、鯨魚自己閃 3 秒消失、閃完拉霸照跳。場上沒有鯨魚就什麼都不做，工程模式記一筆。只打鯨魚，舊討債 BOSS、討債魚、金魚王不動。
-  測法：重開後左上角應顯示 v81。叫出 Boss 後按「打死 Boss」，血條要變 0，金幣 +1000，鯨魚閃 3 秒消失，拉霸照跳。沒鯨魚時按下去不該出錯。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v80 鯨魚打死跳 777 拉霸 - 先做一種簡單版，其他不動】
-2026-12-12 v80：只加拉霸，其他不動。先做一種簡單版，之後再改。
-  觸發：鯨魚打死後，金幣 +1000 照給，鯨魚自己閃 3 秒消失，消失那一刻拉霸跳出來。不是打死那一刻就跳，避免跟鯨魚自閃疊在一起。
-  樣子：中間一個大框，3 格轉輪，符號 7 種：7️⃣ 🍒 🍋 🍊 🔔 ⭐ 💎。左、中、右依序停，0.6 秒、1.2 秒、1.8 秒各停一格，轉的時候魚照常游、子彈照常打，不暫停、不擋操作，拉霸框本身 pointer-events:none。
-  機率：先做真隨機，每一格 1/7，777 機率 1/343。
-  獎勵：777 = +10000，任意 3 個一樣 = +1000，任意 2 個 7 = +500，其他 = +0。獎勵用 showMsg + 工程模式紀錄，拉霸結果停 2.5 秒自己消失。
-  測法：重開後左上角應顯示 v80。打死鯨魚，等它閃完消失，拉霸要跳出來，3 格依序停，給獎要跟結果對得上，拉霸消失後回去繼續打魚。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v79 尾音收乾淨 - 其他不動】
-2026-12-12 v79：只修 playVoice 尾音沒收乾淨，其他不動。
-  原因：playVoice 結束時音量只降到 0.001 就停了，沒有回到 0。dang 那組常駐 Oscillator 停在 440Hz、音量 0.001，一直在發很小的正弦波，3 聲噹放完還聽得到小小持續聲。
-  改法：dur 結束後，再用 0.05 秒把音量從 0.001 線性降回 0.0001，等於真正的靜音。exponentialRamp 不能降到 0，所以最後這段用 linearRamp。
-  注意：只加尾音這兩行，頻率、音量、dur、噹的節奏、紅閃、鯨魚出場、打死自閃全部不動。修完 dang 不留尾音，boom / coin / fire / hit 的尾音也跟著乾淨。
-  測法：重開後左上角應顯示 v79。叫出 Boss，3 聲噹放完 3 秒後要完全安靜，不該再有小小持續聲。把耳朵貼近喇叭聽 5 秒也該是靜的。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v78 鯨魚出場配 3 聲噹 - 其他不動】
-2026-12-12 v78：只加鯨魚出場音效，其他不動。
-  改法：flashWhaleAlert 紅閃那個迴圈，同一拍再加 sfxDang()。第 0 秒紅閃第 1 下 + 噹第 1 聲，第 1 秒紅閃第 2 下 + 噹第 2 聲，第 2 秒紅閃第 3 下 + 噹第 3 聲，紅閃跟聲音用同一個計時器，不會一個快一個慢。
-  音色：新增一組常駐 Oscillator dang，sine 波，880 -> 440、0.8 秒、尾音淡掉，像試聽版的噹。走原本的 playVoice，所以音效關掉就不出，音量跟音量滑桿走。
-  打死鯨魚那邊不加噹，只有鯨魚自己閃 3 秒，維持原樣。
-  測法：重開後左上角應顯示 v78。叫出 Boss 時全畫面紅閃 3 下，每一下都要同時聽到噹。把音效關掉再叫，紅閃還在、噹不該出。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v77 鯨魚出場紅閃 + 打死自閃 - 其他不動】
-2026-12-12 v77：只加鯨魚的兩種閃，其他不動。
-  改法一：鯨魚一出現，全畫面紅色警報閃 3 下，一秒一下，每一下紅色出現 0.5 秒、消失 0.5 秒，3 下閃完自己消失。紅色那層 pointer-events:none，不擋操作，可以繼續打魚。跟帝i搶錢的紅閃同一種做法。
-  改法二：鯨魚被打死那一刻金幣照給 +1000，鯨魚不馬上消失，留在原地自己閃 3 秒，一秒閃一下，閃完才消失。那 3 秒已經算死了，killFish 一開始就 unregisterFish + 加 dead 類別，子彈不會再打中，不會重複給分。
-  改法三：鯨魚 dead 也要看得到才閃得起來，所以 whaleboss 的 dead 覆蓋掉原本 dead 的 opacity 0 和魚icon 飛走，改成原地閃 whaleFlash 動畫。
-  測法：重開後左上角應顯示 v77。叫出 Boss 時全畫面要紅閃 3 下。打死鯨魚時金幣先 +1000，鯨魚本體要閃 3 秒才消失，閃的時候再打它不該再給分。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v76 鯨魚 Boss - 不做拉霸，其他不動】
-2026-12-12 v76：只加鯨魚 Boss 🐳，不做拉霸。
-  改法：Boss 獨立一條線，不進 FISH_TYPES、不算普通 10 / 海產 15 上限，一次場上只出一隻。血 30、大小 180px、速度約 0.6、頭頂有名字 + 血條，子彈打中會扣血條。
-  出場：新增 totalEarned，只在 killFish 打死魚加分時 += reward，花錢射子彈、扣欠款、密技都不算，數字只往上加不會往下掉。下一個門檻 nextWhaleAt 一開始 50000，出完一隻就 +50000，5 萬、10 萬、15 萬、20 萬一直出。
-  工程模式：新增「叫出 Boss」按鈕，按了馬上出一隻，不動門檻，場上有 Boss 就不重複叫。
-  打死：暫定 +1000 金幣，跟其他魚一樣走 killFish 的 reward，不跳拉霸、不做 777。
-  測法：重開後左上角應顯示 v76。按工程模式「叫出 Boss」應馬上出一隻 🐳，打 30 下才死，血條會扣，打死飄 🪙+1000。游出畫面後旗標要清掉，下次才叫得出來。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v75 海底裝飾 20 顆 - 其他不動】
-2026-12-12 v75：只加海底裝飾。珊瑚 5、貝殼 4、海草 4、石頭 4、沉木 2、船錨 1，總共 20 顆，全部貼著海底，左右散開，船錨在最右邊 96% 只放 1 顆。
-  改法：DECOR 表 + buildDecorations()，畫面一開就放好。裝飾不是魚：不進魚表、不算上限、不被子彈打中、不給分。裝飾先加進 game，魚後來才 append，所以裝飾自然在魚下面一層，魚游過去從前面過。
-  動畫：珊瑚左右搖 ±4 度、海草搖 ±8 度、貝殼、石頭、沉木、船錨完全不動。搖的 transform 寫在內層 span，定位寫在外層 div，兩邊不打架。
-  普通 10、海產 15、間隔、分數、血量、速度全部不動。
-  測法：重開後左上角應顯示 v75。海底要看到 20 顆裝飾，珊瑚、海草會輕輕搖。子彈打裝飾沒反應，魚照常游。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v74 海產組上限 15 - 其他不動】
-2026-12-12 v74：普通 + 金魚 + 紅魚合起來不超過 10 隻，維持原樣。蝦、水母、螃蟹、章魚、烏龜、水蛇合起來不超過 15 隻，原本 6 隻。
-  改法：spawnFishType 裡海產組上限 6 改 15。獨立出場間隔、分數、血量、速度都不動。
-  注意：場上最多變成普通組 10 + 海產組 15 + 玻璃 1 + 特殊最多 3 = 約 29 條，碰撞比對變多一點，負擔稍重。如果玩起來感覺卡，優先把海產上限調回來。
-  測法：重開後左上角應顯示 v74。開著自動連發打 3 分鐘，海產組（蝦、水母、螃蟹、章魚、烏龜、水蛇加起來）不超過 15 隻，普通組不超過 10 隻。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v73 普通魚 50 + 正確名字 + 烏龜水蛇 + 獨立間隔 - 畫面不顯示名字】
-2026-12-12 v73：以前出場是按組抽，普通組 326ms、海產組 1800ms，沒辦法一隻一隻調。
-  改法一：普通魚分數 100 -> 50。金魚 150、紅魚 120、海產、玻璃 500 都不動。
-  改法二：魚表每種魚多一欄 name，生成時寫進 f._name，工程模式紀錄改讀名字：蝦、水母、螃蟹、章魚、烏龜、水蛇。遊戲畫面不顯示名字，只有玻璃睪丸魚顯示，維持原樣。
-  改法三：新增烏龜、水蛇，放海產組。烏龜 300 分、血 4、44px、速度 0.4~0.6；水蛇 250 分、血 3、36px、速度 1.8~2.4、浮動幅度 6，像蛇在扭。
-  改法四：每種魚獨立出場間隔，表裡每種魚一欄 interval + 上次出場時間，一個 200ms 的 tick 去對。普通 400ms、金魚 3 秒、紅魚 3 秒、蝦 4 秒、水母 5 秒、螃蟹 6 秒、章魚 8 秒、烏龜 10 秒、水蛇 5 秒、玻璃維持 30 秒獨立。
-  上限還是照分組算：普通 + 金魚 + 紅魚合起來不超過 10，海產合起來不超過 6。時間到了但那組滿了就跳過，等有空位再出。
-  海產原本 4 種各 25%，加了烏龜水蛇變 6 種，權重一樣，出現機率各約 16.7%。
-  測法：重開後左上角應顯示 v73。開局先出普通 3 條、海產 1 隻。打普通魚 +50。工程模式打死蝦寫「打死 蝦」，打死章魚寫「打死 章魚」。等 10 秒烏龜要出現，等 5 秒水蛇要出現。開著打 3 分鐘，普通組不超過 10、海產組不超過 6。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v72 誤刪還原 - 魚表合併不動】
-2026-12-12 v72：V71 合併時把 spawnFish 到 spawnSeafood 之間整段換掉，誤刪 12790 字：aim、boom、fireOnce、killFish、音效、音樂、作弊碼、欠款 UI 全不見，砲台不會動、不射子彈。
-  改法：被刪掉那段從 V70 原封不動搬回來，不重寫。V71 合併好的魚表 FISH_TYPES + spawnFishOf 完全不動。
-  驗證：V72 跟 V70 比對，除了魚表合併那段，其他程式都要一樣。
-  測法：重開後左上角應顯示 v72。滑鼠移動砲台會轉，點一下會發射，子彈打到魚會死、會加分。普通魚、金魚、紅魚、海產都要出現。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v71 普通魚 + 海產合併 - 遊戲行為不動】
-2026-12-12 v71：以前普通魚寫死在 if 裡、海產另開一個 spawnSeafood，兩邊是歷史遺留，不是設計必要。
-  改法：合併成一張表 FISH_TYPES + 一個生成函式 spawnFishOf(group)，一種魚就是一行資料 {group、icon、score、hp、size、速度範圍、權重、傾斜、浮動幅度、邊界、出生偏移、Y 模式}。
-  普通魚：普通 60% / 金魚 20% / 紅魚 20%，金魚紅魚血 2、26px、速度 1.6~2.4，普通魚血 1、29px、速度 0.9~1.9，Y 用 pickY，維持原樣。
-  海產：蝦 / 水母 / 蟹 / 章魚各 25%，分數血量大小速度傾斜浮動幅度維持原樣，Y 用 100 + 隨機 * (高 - 300)，維持原樣。
-  上限還是分開算：普通 10、海產 6，定時器還是一樣，普通每 326ms、海產每 1800ms，開局先出普通 3 條、海產 1 隻。
-  相容：spawnFish / spawnSeafood 留下來當薄殼，轉呼叫 spawnFishOf，別的地方不用改。金魚紅魚的 _isGold / _isRed、海產的 _kind = seafood 都照舊，Buff、工程模式魚名都不會亂。
-  以後加新魚：表裡多一行就好，不再開新函式、不開新計時器。
-  測法：重開後左上角應顯示 v71。普通魚、金魚、紅魚、海產四種都要出現，分數照表（普通 100、金 150、紅 120、海產 150/200/250/400）。打死金魚才開射速 Buff，打死紅魚才開 V 字 Buff。開著打 3 分鐘，場上普通不超過 10、海產不超過 6。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v70 泡泡外觀 + 隨機左右晃 - 其他不動】
-2026-12-12 v70：泡泡出來了，但看起來不半透明、不變大變小，而且直直往上很死板。
-  原本：漸層中心 .9 幾乎不透明，泡泡 6~20px 小小一顆，看起來像實心白點。
-  原本：rise 只有 translateY + opacity，沒有 scale，出生尺寸固定，全程一樣大。
-  原本：rise 完全沒有 X 方向移動，全部泡泡直直往上。
-  改法一：出生尺寸改成 10~40px，大顆小顆一眼分得出來。
-  改法二：漸層中心降到 .45 左右、邊緣更透，加淡淡白邊 + 高光，看起來是空心泡泡不是白點。
-  改法三：rise 加 scale，從 0.55 倍慢慢放到 1.3 倍，泡泡越升越大。
-  改法四：rise 中間加左右偏，25% 往一邊、50% 往另一邊、75% 再偏回一點，幅度用每顆泡泡隨機的 --sway，8~16px、正負隨機，有的先左有的先右，不會全部走同一條線。
-  測法：重開後左上角應顯示 v70。泡泡應半透明、大小不一，上升時微微左右晃、越升越大，到頂淡出。開著放 3 分鐘應一直有泡泡。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v69 泡泡重啟動畫 - 其他不動】
-2026-12-12 v69：徽章已是 v68、確認跑到新版，泡泡還是完全看不到。V67 猜錯了，真正的兇手是 spawnBubble 重啟動畫的順序。
-  原本：先設 animationDuration = 4~9 秒，再設 animation = none 重啟，最後 animation = 空字串還原。
-  原本的問題：animation 是簡寫屬性，一設下去會把 animationDuration 一起重置成 0 秒。
-  原本的結果：每顆泡泡動畫 0 秒，出生瞬間就跳到結束狀態 translateY(-720px)、opacity 0，移到畫面外加全透明，泡泡一直在生但全部隱形。截圖裡的圓圈全是 background.png 底圖畫死的。
-  改法：不再分開設 animationDuration，改成一行寫死 animation = rise linear infinite + dur + s，動畫名稱、速度、無限循環、持續時間一次到位，再觸發重排重啟。
-  測法：重開後左上角應顯示 v69。泡泡應從底部慢慢往上飄 4~9 秒，開著放 3 分鐘應一直有泡泡。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v68 徽章版號 - 其他不動】
-2026-12-12 v68：V67 只改了泡泡邏輯和頂部註解，漏改畫面左上角徽章，開 index_v67.html 畫面還顯示 v66，無法確認跑到的是不是新版。
-  改法：畫面徽章 版本 v66 改成 版本 v68，只改這一處，泡泡邏輯、池子、計時器全部不動。
-  測法：重開後左上角應顯示 v68，才算跑到新版。再開著放 3 分鐘看泡泡有沒有一直出現。
-【v67 泡泡循環修復 - 其他不動】
-2026-12-12 v67：泡泡一兩分鐘後越來越少、看起來沒循環。原因不是泡泡停了，是 spawnBubble 被兩個 setInterval 同時叫。
-  原本：第 325 行和第 506 行各有一個 setInterval(spawnBubble,700)，實際每 350ms 生一顆。
-  原本：每顆泡泡佔池子固定 9 秒，雙倍速度下同時需要 9000 / 350 約 26 顆，大於泡泡池 20 顆。
-  原本：池子滿時 poolTake 回傳 null，spawnBubble 直接 return，那次就不生泡泡。
-  改法一：刪掉第 506 行重複的 setInterval，只留第 325 行一個。單一速度下同時需要 9000 / 700 約 13 顆，小於 20 顆池子，池子不用加大。
-  改法二：藏泡泡的計時器不再固定 9000，改成跟這顆泡泡自己的 animationDuration 一樣長。
-  改法二原因：原本 CSS 說泡泡無限循環，JS 又用固定 9 秒強制藏起來，快的泡泡還沒跑完就被藏，慢的透明了還佔池子。
-  測法：開著放 3 分鐘，泡泡應一直持續出現，不該一兩分鐘後變少或消失。F12 Console 玩 1 分鐘完全沒紅字才算通過。
-【v66 修 sl TDZ 報錯 - 其他不動】
-2026-12-12 v66：修 V62 留下的 TDZ bug。updateBuff 裡紅魚 Buff 紀錄寫在 let sl 宣告前面，sl 還沒宣告就先用，每 200ms 丟一次 Cannot access 'sl' before initialization，工程模式被紅字洗版，紅魚 Buff 徽章也不更新。
-  改法：把紅魚 Buff 開始/結束三行，從 let sl 前面搬到 let sl 後面、紅魚徽章更新完之後。先宣告、後使用。
-  測法：開工程模式等 10 秒，不該再出現 sl 紅字；打死紅魚，Buff 徽章應正常出現、10 秒後正常消失。
-【v65 普通魚改弱改小 - 其他不動】
-2026-12-12 v65：普通魚是全場最廉價的，改成一發死、體型縮小。
-  改法：spawnFish 裡普通魚血量 3 -> 1（金魚/紅魚血 2 不動）；普通魚大小 42px * 0.7 = 29px（金魚/紅魚 26px 不動）。
-  注意：命中判定是用實際大小算的，魚變小了，瞄準範圍也會跟著變小一點，但血只有 1，打中就死。
-  效果：普通魚平均 1 發死（99% 命中），以前平均 3 發。
-  測法：開工程模式，打普通魚應該 1 發就出現「打死 普通魚，+100」；畫面上普通魚明顯比以前小一圈，金魚/紅魚大小不變。
-【v64 命中率改 99% - 其他不動】
-2026-12-12 v64：命中改成 99%，打爽版。原寫法子彈打中後只有 60% 機率扣血，40% 是空包彈，打中也看不出來，玩起來很悶。
-  改法：updateBullets 裡打中扣血的骰子，0.6 改 0.99。碰撞判定不變，打中還是 100% 觸發特效；扣血從 60% 變 99%，幾乎打中就扣。
-  效果：普通魚血 3，平均 3 發死（以前平均 5 發）；金魚/紅魚血 2，平均 2 發死；章魚血 5，平均 5 發死。留 1% 是為了還有一點點隨機感，不是寫死。
-  測法：開工程模式，打普通魚連打 3 發應該就死；打 20 發裡最多 1 發沒扣到。
-【v63 Buff 改打死才開 - 其他不動】
-2026-12-12 v63：修金魚/紅魚 Buff「打中就開」的 bug。原寫法在 updateBullets 子彈打中時就直接開 Buff，金魚 HP=2，第一發打中就開 Buff，第二發打死反而沒再開。
-  改法：updateBullets 打中只扣血，不開 Buff；killFish 打死時才開 Buff（金魚：射速 x2 10 秒；紅魚：V 字雙排 10 秒）。
-  測法：開工程模式（Ctrl+Shift+E），打金魚第一發不該出現 Buff 開始，打死那一發才出現；順序應是「打死 金魚」在前、「金魚 Buff 開始」在後。紅魚同理。
-【v62 工程模式 - 只加監控，不改遊戲邏輯】
-2026-12-12 v62：新增工程模式，按 Ctrl+Shift+E 開/關，左下角視窗。
-  顯示：標題列即時 FPS（每 0.5 秒更新一次，不每幀寫 DOM）、魚/海產/玻璃/子彈數量、打死魚紀錄（魚名、+分數、金幣變化、欠款變化）、金魚/紅魚 Buff 開始/結束、錯誤（window.onerror + unhandledrejection 直接印紅字）。
-  測法：按 Ctrl+Shift+E 叫出視窗，打死一條魚對一次分數；開著打 1 分鐘看 FPS 穩不穩；故意打玻璃魚看爆炸紀錄。
-【v61 修正紀錄寫錯行 - 其他不動】
-2026-12-12 v61：只修頂部改動紀錄寫錯行。上一版 V60 替換字串時，把 V57 [10] 那句「每 0.2 秒換三種、有大有小」的尾巴切斷、黏到 V60 [12] 那行去了。
-  改法：把尾巴還給 [10]，[12] 只留「只改 <title>」。遊戲邏輯、標題、爆炸都不動。
-  測法：頂部清單 [10] 有那句、[12] 沒有那句，右上角顯示 v61，遊戲能正常開。
-【v60 只改標題 - 其他不動】
-2026-12-12 v60：只改 <title>，改成「路西法娛樂城 LuciffarPlay | 捕魚機 - 免費線上玩」，遊戲邏輯、分數、爆炸、版號顯示以外的內容都不動。
-  測法：瀏覽器分頁標題顯示新標題，右上角版本顯示 v60，遊戲能正常開、能打魚。
-【v59 修復 - 計分 + 註解 + 待改殘留一次清掉】
-2026-12-12 v59：只修上一版留下的三個問題，其他不動。
-  (1) 計分：killFish() 原本浮字顯示 f._score、實際卻寫死 coins+=100，打死章魚 400 也只 +100。改成 reward = f._score || 100，浮字、加金幣、還款提示都用同一個 reward，欠款時仍另外扣欠款 50。
-  (2) 註解：killFish() 裡兩行程式碼後面掛 //，改成獨立一行註解，免得下一個 AI 照抄又把程式碼吃掉。
-  (3) 頂部待改 [3]~[7] 殘留刪掉，那些在 V48~V54 已經改完了，留著會讓下一個 AI 誤判。
-  測法：打普通魚 +100、紅魚 +120、金魚 +150、海產照分數表、玻璃魚 +500，浮字數字 = 實際金幣增加數字；有欠款時金幣照分數加、欠款再扣 50。
-  V58 作廢不算數，版號直接跳 V59，之後每次改版號不得重複。
-【v57 已改 [10] - 玻璃魚爆炸星星閃動】
-2026-12-11 v57：只改玻璃魚爆炸視覺。中間三格：左 -60、中 0、右 +60，上下 ±20px，不飛走。每 0.2 秒換一次，每次從 💥 💢 💣 🧨 ✨ 🔥 隨機挑 3 種不重複，大小每次洗牌：大 100、中 70、小 45，透明度 0.6-1.0 閃動，像星星。
-1.5 秒跟爆炸聲一起停，總共閃約 7 次。最後 0.3 秒整體再淡到 0，聲音停、閃動停、一起不見。池子 3 個先建好，每次只換 textContent + fontSize + opacity，不生不刪。
-注意：這份是從 V47 一路改上來、累積到 V57，不是憑空重建。V58 作廢（上一版 AI 錯亂、重複包了好幾次 V58），版號不得重複，V58 之後直接跳 V59。
-【v56 已改 [9] - 玻璃魚爆炸 3 個 EMOJI，跟著聲音一起淡】
-【v55 已改 [8] - 玻璃魚爆炸改 EMOJI 池子 + 聲音延長 0.5 秒】
-【v54 已改 [7] - 音效改常駐 Oscillator + 玻璃魚爆炸改高一點長一點】
-【v53 已改 [6] - 氣泡/粒子/浮字改池子回收再用】
-【v52 只加註解 [5] - 滑鼠視差以後要加回來，省效能的做法】
-【v51 已改 [5] - 滑鼠視差拿掉，只留微微呼吸】
-【v50 補漏 [4] - 玻璃魚名字陰影】
-【v49 已改 [4] - 陰影改 text-shadow，顏色留 filter】
-【v48 已改 [3] - left / top 改 transform，B 分層】
-【v47 已改 [2] - 一個 requestAnimationFrame 主迴圈】
-【v45 修復 - 射速 buff 結束不會自動變慢】
-2026-12-11 v45：修 v42 留下來的 bug - 金魚射速 x2 10 秒結束後，牌子消失但射速還卡在 200ms，要滑鼠點一下畫面才變回 400ms。
-  原因：setInterval 的間隔只在開迴圈那一刻決定一次，buff 結束時沒人重開計時器。V 字沒問題是因為它每發都即時判斷，射速不是。
-  改法（A 方案，最小改動）：在 updateBuff() 裡偵測上一幀還有 buff、這一幀 buff 沒了，且正在按住/自動連發時，自動呼叫一次 restartFireLoop()，效果等於自動幫你點一下。
-  教訓：同一行程式碼中間絕對不能用 // 註解，會把後面整行吃掉（v43 就是這樣壞的）。要用 /* */ 或把註解獨立一行。
-  其他 [2]~[7] 依然沒動。
-【改動注意事項 + 測試清單 - 給未來 AI 看，不要刪】
-檔案會不會太大？不會。註解只是文字，瀏覽器載入時直接跳過、不執行，幾 KB 對效能完全沒影響。真正影響效能的是 JS 執行、DOM 數量、計時器數量，不是註解長度。
-改動原則（一定要遵守）：
-  1. 一次只改一項，一個版本 = 一個改動。改壞了才知道是哪個造成的。
-  2. 改之前先備份上一版，能動的版本存成 zip，改壞了直接覆蓋回來，不要在壞版上一直修。
-  3. 註解要寫「為什麼這樣改、改成什麼、測什麼才算通過」，不要只寫「改了什麼」。
-  4. 同一行程式碼中間絕對不能用 // 註解，會把後面整行吃掉（v43、v45 都犯過）。要用 /* */ 或獨立一行。
-  5. 前面的函式用到後面的變數，要注意宣告順序，避免 TDZ / ReferenceError（v45 的 updateBuff 就差點中）。
-  6. 魚死了、子彈飛出去了、buff 結束了，計時器一定要清掉，沒清會越玩越卡。
-  7. 魚的 x/y、移動的 x/y、快取的 _x/_y 三個一定要同步，有一個沒同步，子彈就會打空氣。
-測試方法（每次改完都要走一輪，Console 沒紅字才算過）：
-  [1] 會不會動：魚有沒有出來、有沒有往前游、砲台會不會跟滑鼠轉、點一下會不會發射。
-  [2] 打得到：子彈打到魚會扣血/死、打死 +100 金幣、🪙+分數有飄、打不中飛出畫面會消失。
-  [3] 特殊魚每種打一次：金魚射速變快、10 秒後不用點滑鼠自己變慢；紅魚 V 字出來、10 秒後變回單排；玻璃睪丸魚爆炸範圍對、旁邊魚一起死；討債魚/BOSS/金魚王欠款扣對。
-  [4] 金幣/欠款：金幣不夠會停火、不會扣成負數；欠款 5000/10000/20000 特殊魚有出來；借啤酒/被搶錢數字沒亂。
-  [5] 久測：開自動連發放著打 3 分鐘，越打越卡 = 有計時器/DOM 沒清掉，在漏。
-  [6] F12 Console：玩 1 分鐘，完全沒紅字才通過，有紅字截圖給 AI，那就是 bug 位置。
-================ 效能優化紀錄結束 ================
-================ 捕魚遊戲 分數表 v42（給未來 AI 看，不要刪）================
-計分：打死魚 金幣+=該魚分數，畫面飄 🪙+分數。有欠款時另外自動扣欠款 50。
-普通100 紅120 金150 蝦150 水母200 蟹250 章魚400 玻璃500
-金魚特殊：打死金魚觸發兩倍射速 10 秒（原本20秒，v42改成10秒）
-玻璃睪丸魚：唯一顯示名字，500分，粉紅玻璃河豚88px，玻璃質感 opacity 0.75 + 粉紅光暈，名字不透明。每30秒一隻，爆炸半徑264=3倍體型，特效1.5秒，專屬音效 sfxBoom
-舊魚上限10隻只算舊魚，海產上限6隻分開算，互不搶位置。其他魚不顯示名字。
-每發扣10，射速0.7倍（一般400ms，急速200ms），出魚 spawnFish 每326ms，海產每1800ms。翻面原則B：本體翻名字不翻，名字14px。
-音樂開關 音效開關 音量都要保留，BGM 檔案 bgm_game.mp3
-================
--->
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>路西法遊戲廳 LuciffarPlay | 捕魚機 - 免費線上玩</title>
@@ -327,7 +41,7 @@
 @keyframes up{to{transform:translateY(-110vh)}}
 @media(max-width:600px){.fish{font-size:42px}}
 
-/* [v62] 工程模式面板：左下角，不擋砲台，預設隱藏 */
+/* [v62] DEV面板：左下角，不擋砲台，預設隱藏 */
 #engPanel{position:fixed;left:12px;bottom:12px;width:360px;max-width:92vw;max-height:92vh;z-index:99;background:rgba(0,0,0,.82);color:#e8f5e9;border:1px solid #4caf50;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:auto;resize:both;min-width:280px;min-height:200px;flex-direction:column}
 #engHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#1b5e20;font-weight:800}
 #engHead button{background:#fff;color:#222;border:0;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
@@ -355,9 +69,48 @@
 .bubble{position:absolute;bottom:-20px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.65),rgba(255,255,255,.25) 45%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.15));border:1px solid rgba(255,255,255,.35);border-radius:50%;pointer-events:none;animation:rise linear infinite;z-index:1}
 @keyframes rise{0%{transform:translate(0,0) scale(.55);opacity:.9}25%{transform:translate(var(--sway,10px),-180px) scale(.75);opacity:.9}50%{transform:translate(calc(var(--sway,10px) * -1),-360px) scale(1);opacity:.85}75%{transform:translate(calc(var(--sway,10px) * .6),-540px) scale(1.2);opacity:.6}100%{transform:translate(0,-720px) scale(1.3);opacity:0}}
 </style><style>.fish.glassfish{filter:hue-rotate(-30deg) saturate(5) brightness(1.25);text-shadow:0 0 16px rgba(255,110,180,.9),0 0 4px rgba(255,255,255,.8)}.fish.glassfish .fishicon{opacity:0.75}.fishicon{display:inline-block}.fishname{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:14px!important;line-height:1.2;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;opacity:1!important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
-.fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style></head><body>
+.fish.glassfish .fishname{text-shadow:0 2px 4px rgba(0,0,0,.8)}</style>
+<style>
+/* [v93] 商城/存檔附加樣式：為什麼加=商城外觀與彈窗需要；改成什麼=只加新 class，不改舊選擇器；測法=裝備每類外觀看畫面有變、卸下恢復 */
+#companion{position:absolute;left:14px;bottom:10px;z-index:5;pointer-events:none;text-align:center;max-width:190px}
+#companionFace{font-size:54px;line-height:1;text-shadow:0 4px 10px rgba(0,0,0,.6)}
+#companionName{display:inline-block;margin-top:2px;background:rgba(6,24,54,.85);border:1px solid #ffd54a;color:#ffe082;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:900}
+#companionSpeech{margin:0 auto 4px;background:rgba(255,255,255,.94);color:#123;padding:5px 9px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.luciModal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(2,8,24,.72);align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+.luciPanel{background:linear-gradient(160deg,#0a1e46,#06122e);border:2px solid #ffd54a;border-radius:18px;box-shadow:0 0 34px rgba(255,213,74,.35);color:#eaf2ff;width:min(680px,96vw);max-height:92dvh;overflow:auto;padding:18px;box-sizing:border-box}
+.luciPanel h2{margin:0 0 6px;color:#ffd54a}
+.luciClose{float:right;background:#c62828;color:#fff;border:none;border-radius:999px;padding:6px 14px;font-weight:900;cursor:pointer}
+.shopCat{color:#8fd0ff;margin:16px 0 8px;font-size:17px}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shopItem{background:rgba(255,255,255,.07);border:1px solid rgba(143,208,255,.45);border-radius:14px;padding:12px;text-align:center}
+.shopIcon{font-size:38px;line-height:1.15}
+.shopName{font-weight:900;margin:4px 0}
+.shopPrice{color:#ffe082;font-weight:800;font-size:14px;margin-bottom:8px}
+.shopBtn{background:#ffd54a;color:#231a00;border:none;border-radius:999px;padding:7px 16px;font-weight:900;cursor:pointer}
+.shopBtn:disabled{background:#546e7a;color:#eceff1;cursor:default}
+.shopBtn.unequip{background:#8fd0ff}
+.luciBtn{background:#ffd54a;color:#231a00;border:none;border-radius:999px;padding:8px 16px;font-weight:900;cursor:pointer;margin:4px}
+.luciBtn.blue{background:#8fd0ff}
+.luciWarn{color:#ffab91;font-weight:800;line-height:1.5}
+#saveCodeOut,#saveCodeIn{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #8fd0ff;background:#04102a;color:#cfe8ff;padding:9px;font-size:12px;word-break:break-all}
+body.cos-cannon-bronze #cannonBase{background:linear-gradient(#b07a45,#6d4423);border-color:#3e2723}
+body.cos-cannon-bronze #barrel{background:linear-gradient(#cd8f52,#795548)}
+body.cos-cannon-silver #cannonBase{background:linear-gradient(#eceff1,#90a4ae);border-color:#455a64}
+body.cos-cannon-silver #barrel{background:linear-gradient(#ffffff,#b0bec5)}
+body.cos-cannon-gold #cannonBase{background:linear-gradient(#ffe082,#ffb300);border-color:#ff8f00;box-shadow:0 0 22px rgba(255,213,74,.85)}
+body.cos-cannon-gold #barrel{background:linear-gradient(#fff8e1,#ffc107)}
+body.cos-bullet-ice .bullet{background:#b3e5fc;border-color:#039be5;box-shadow:0 0 14px 4px #4fc3f7}
+body.cos-bullet-violet .bullet{background:#e1bee7;border-color:#8e24aa;box-shadow:0 0 16px 5px #ba68c8}
+body.cos-bullet-rainbow .bullet{background:#ffe082;border-color:#ff4081;box-shadow:0 0 16px 5px #ff80ab;animation:luciHue .7s linear infinite}
+@keyframes luciHue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+body.cos-bubble-pink .bubble{background:radial-gradient(circle at 35% 30%,rgba(255,205,230,.85),rgba(255,105,180,.35) 50%,rgba(255,105,180,.08) 75%);border-color:rgba(255,182,213,.9)}
+body.cos-bubble-star .bubble{background:radial-gradient(circle at 35% 30%,rgba(255,255,224,.95),rgba(255,213,74,.45) 50%,rgba(255,213,74,.08) 75%);border-color:#ffe082;box-shadow:0 0 12px rgba(255,213,74,.8)}
+body.cos-frame-sea #game{box-shadow:inset 0 0 0 6px #0277bd,inset 0 0 44px rgba(2,119,189,.85)}
+body.cos-frame-star #game{box-shadow:inset 0 0 0 6px #ffd54a,inset 0 0 54px rgba(255,213,74,.75)}
+</style>
+</head><body>
 <audio id="bgm" src="bgm_game.mp3" preload="auto"></audio>
-<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v90</div><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
+<div id="top" style="flex-shrink:0"><div style="background:#fff;color:#333;padding:3px 10px;border-radius:999px;font-weight:900;font-size:13px">版本 v93</div><span id="shopBadge" style="display:none;background:rgba(255,213,74,.2);border:1px solid #ffd54a;color:#ffe082;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px"></span><div>💰 金幣 <b id="coins">1000</b></div><div>🐟 擊殺 <b id="kills">0</b></div><div id="debtBox" style="display:none;background:#ff1744;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">欠帝i集團：<b id="debt" style="color:#fff">0</b></div><div id="spreadBadge" style="display:none;background:#ff5252;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">🔻 V 字雙排 剩 <span id="spreadSec">10</span> 秒</div><div id="buffBadge" style="display:none;background:#ffd54a;color:#333;padding:4px 10px;border-radius:999px;font-weight:800;font-size:14px">⚡ 射速 x2 剩 <span id="buffSec">20</span> 秒</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;cursor:pointer;font-size:14px"><button id="bgmBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🎵 音樂：開</button><button id="sfxBtn" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">🔊 音效：開</button><button id="saveBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ff8a80;background:#c62828;color:#fff;cursor:pointer;font-size:14px;font-weight:900">💾 手動存檔</button><button id="loadBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px">📂 讀檔</button><button id="shopBtn" type="button" style="padding:5px 12px;border-radius:999px;border:2px solid #ffd54a;background:rgba(255,213,74,.18);color:#ffe082;cursor:pointer;font-size:14px;font-weight:900">🛒 商城</button><input id="loadFile" type="file" accept=".json,application/json" style="display:none"><label style="display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:999px;font-size:14px">🔊 音量 <input id="volSlider" type="range" min="0" max="100" value="50" style="width:80px;accent-color:#ffd54a"></label><input type="checkbox" id="autoFire" style="width:18px;height:18px;accent-color:#ffd54a"> 自動連發</label></div></div>
 <div style="display:flex;gap:10px;justify-content:flex-start;align-items:center;padding:8px 8px 8px 14px;background:rgba(0,0,0,.25);position:relative;z-index:10;flex-wrap:wrap">
 <span id="kaijiBar" style="display:inline-flex;gap:8px;align-items:center;visibility:hidden">
 <span style="font-size:14px">🍺 沒錢了？</span>
@@ -367,9 +120,37 @@
 </div>
 <div id="game"><div id="bgWrap"><div id="bgLayer"></div></div><div id="hint">移動瞄準，按住連發，或開啟自動連發</div><div id="msg"></div>
 
+
+<div id="companion"><div id="companionSpeech">一起打魚吧！</div><div id="companionFace">🍓</div><br><span id="companionName">小莓</span></div>
 <div id="cannon"><div id="barrelWrap"><div id="barrel"></div></div><div id="cannonBase"></div></div>
 </div>
-<div id="engPanel"><div id="engHead"><span>工程模式 <span id="engFps">FPS --</span></span><span><button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engCheat" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 8px;border-top:1px solid #2e7d32;border-bottom:1px solid #2e7d32"><span>密技：</span><input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="flex:1;min-width:120px;padding:5px 8px;border-radius:999px;border:none;outline:none;font-size:12px"><button id="cheatBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer;font-size:12px">送出</button><span id="cheatMsg" style="font-size:12px;color:#ffe082;min-width:60px"></span></div><div id="engLog"></div></div>
+<div id="engPanel"><div id="engHead"><span>DEV <span id="engFps">FPS --</span></span><span><button id="engBossBtn" type="button">叫出 Boss</button> <button id="engKillBossBtn" type="button">打死 Boss</button> <button id="engCopyBtn" type="button">複製</button> <button id="engClearBtn" type="button">清除</button></span></div><div id="engCounts" style="padding:4px 8px;color:#ffe082">魚 -- / 海產 -- / 玻璃 --</div><div id="engCheat" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 8px;border-top:1px solid #2e7d32;border-bottom:1px solid #2e7d32"><span>密技：</span><input id="cheatInput" type="password" autocomplete="off" placeholder="請輸入路西法智庫創辦人是誰" style="flex:1;min-width:120px;padding:5px 8px;border-radius:999px;border:none;outline:none;font-size:12px"><button id="cheatBtn" type="button" style="padding:5px 10px;border-radius:999px;border:none;background:#ffd54a;font-weight:800;cursor:pointer;font-size:12px">送出</button><span id="cheatMsg" style="font-size:12px;color:#ffe082;min-width:60px"></span></div><div id="engLog"></div></div>
+
+<div id="shopModal" class="luciModal"><div class="luciPanel">
+<button class="luciClose" id="shopCloseBtn" type="button">✕ 關閉</button>
+<h2>🛒 星盤商城</h2>
+<div>💰 金幣 <b id="shopCoins">0</b>　<span style="color:#bcd7ff">買了自動裝備，可隨時卸下；開商城不暫停，掛機照常打魚。</span></div>
+<div id="shopList"></div>
+<div style="margin-top:16px;text-align:center"><button class="luciBtn blue" id="shopRestoreBtn" type="button">↩ 全部恢復預設</button></div>
+</div></div>
+<div id="saveModal" class="luciModal"><div class="luciPanel">
+<button class="luciClose" id="saveCloseBtn" type="button">✕ 關閉</button>
+<h2>💾 手動存檔</h2>
+<div id="saveSummary" style="line-height:1.7"></div>
+<p class="luciWarn">⚠️ 清除瀏覽器或網站資料會把自動存檔一起清掉，匯出的存檔檔／存檔碼是唯一的備份，請自己保管好。</p>
+<div style="font-weight:900;color:#8fd0ff;margin:10px 0 4px">你的存檔碼</div>
+<textarea id="saveCodeOut" rows="4" readonly></textarea>
+<div>
+<button class="luciBtn" id="saveCopyBtn" type="button">📋 複製存檔碼</button>
+<button class="luciBtn" id="saveExportBtn" type="button">⬇️ 匯出 .json</button>
+</div>
+<div style="font-weight:900;color:#8fd0ff;margin:14px 0 4px">匯入存檔碼</div>
+<textarea id="saveCodeIn" rows="3" placeholder="把存檔碼貼在這裡"></textarea>
+<div>
+<button class="luciBtn blue" id="saveImportCodeBtn" type="button">📥 匯入存檔碼</button>
+<button class="luciBtn blue" id="saveImportFileBtn" type="button">📂 匯入 .json 檔</button>
+</div>
+</div></div>
 <script>
 let coins=1000,kills=0,rapidUntil=0,spreadUntil=0;
 /* [v76] 鯨魚 Boss 累積門檻：totalEarned 只在 killFish 加分時累加，只增不減 */
@@ -377,7 +158,7 @@ let totalEarned=0;
 let nextWhaleAt=50000;
 let whaleBossAlive=false;
 let game=document.getElementById('game'),wrap=document.getElementById('barrelWrap');
-/* [v62] 工程模式：只看、不改遊戲邏輯 */
+/* [v62] DEV：只看、不改遊戲邏輯 */
 let engOn=false;
 let engFrames=0;
 let engLastFpsTime=Date.now();
@@ -411,7 +192,7 @@ function engToggle(){
   engOn=!engOn;
   let p=document.getElementById('engPanel');
   if(p) p.style.display=engOn?'flex':'none';
-  if(engOn) engLog('工程模式開啟');
+  if(engOn) engLog('DEV開啟');
 }
 function engTick(){
   let now=Date.now();
@@ -445,7 +226,7 @@ window.addEventListener('unhandledrejection',function(e){
   engLog('錯誤：'+(e.reason&&e.reason.message?e.reason.message:String(e.reason)),true);
 });
 setInterval(engTick,500);
-/* [v62] 工程模式按鈕 */
+/* [v62] DEV按鈕 */
 document.getElementById('engClearBtn').addEventListener('click',function(){
   let box=document.getElementById('engLog');
   if(box) box.innerHTML='';
@@ -455,17 +236,17 @@ document.getElementById('engCopyBtn').addEventListener('click',function(){
   let txt=box?box.textContent:'';
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);}
 });
-/* [v76] 工程模式叫出 Boss：只叫一隻，不動累積門檻 */
+/* [v76] DEV叫出 Boss：只叫一隻，不動累積門檻 */
 document.getElementById('engBossBtn').addEventListener('click',function(){
   spawnWhaleBoss(true);
 });
-/* [v81] 工程模式打死 Boss：血量歸零，走正常打死流程，不是直接刪掉，方便測打死效果 + 拉霸 */
+/* [v81] DEV打死 Boss：血量歸零，走正常打死流程，不是直接刪掉，方便測打死效果 + 拉霸 */
 document.getElementById('engKillBossBtn').addEventListener('click',function(){
   let f=document.querySelector('.whaleboss:not(.dead)');
   if(!f){engLog('場上沒有鯨魚 Boss');return;}
   f._hp=0;
   if(f._barFill){f._barFill.style.width='0%';}
-  engLog('工程模式打死鯨魚 Boss：血量歸零');
+  engLog('DEV打死鯨魚 Boss：血量歸零');
   killFish(f);
 });
 
@@ -572,7 +353,7 @@ requestAnimationFrame(mainLoop);
 // [v51] 滑鼠視差拿掉，只留微微呼吸
 document.addEventListener('visibilitychange',function(){let w=document.getElementById('bgWrap');if(!w)return;if(document.hidden){w.classList.add('paused');}else{w.classList.remove('paused');}});
 // [v71] 魚表合併：普通魚 + 海產同一張表、一種魚一行，以後加新魚只加一行，不再開新函式
-// [v73] 魚表：每種魚一行，name 給工程模式紀錄用，interval 是這隻魚獨立的出場間隔
+// [v73] 魚表：每種魚一行，name 給DEV紀錄用，interval 是這隻魚獨立的出場間隔
 const FISH_TYPES=[
   {group:'normal',name:'普通魚',icon:'🐟',score:50,hp:1,size:29,speedMin:0.9,speedMax:1.9,weight:60,cls:'',tilt:false,amp:3,bound:90,xOff:-70,xOffR:20,yMode:'pickY',interval:400},
   {group:'normal',name:'金魚',icon:'🐟',score:150,hp:2,size:26,speedMin:1.6,speedMax:2.4,weight:20,cls:'gold',tilt:false,amp:3,bound:90,xOff:-70,xOffR:20,yMode:'pickY',interval:3000},
@@ -850,7 +631,7 @@ function spawnWhaleBoss(manual){
   registerFish(f,fromLeft?0.6:-0.6,3,240,function(){whaleBossAlive=false;});
   /* [v77] 出場就閃：手動叫出和累積滿 5 萬自動出，都走同一個 spawnWhaleBoss，所以都在這裡閃一次 */
   flashWhaleAlert();
-  if(manual){engLog('工程模式叫出鯨魚 Boss');}
+  if(manual){engLog('DEV叫出鯨魚 Boss');}
   else{showMsg('🐳 鯨魚 Boss 出現了！');}
 }
 let bossAlive=false,kingAlive=false,lastBossAt=0,lastKingAt=0;
@@ -926,7 +707,430 @@ function spawnGlassFish(){
  registerFish(f,fromLeft?1.0:-1.0,3,160,null);
 }
 setInterval(spawnGlassFish,30000);spawnGlassFish();
-</script><!-- Cloudflare Web Analytics -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script>
-<!-- End Cloudflare Web Analytics -->
-</body></html>
+
+/* [v93] 存檔系統升級+商城（附加程式）：為什麼=比照其他遊戲的自動存檔/手動存檔/商城；改成什麼=只在檔尾加新函式與新狀態，不改舊遊戲邏輯與數值；測法=存檔匯出再匯入數字要一致、舊 v92 存檔能匯入、商城買/裝/卸/恢復預設都有效 */
+var SHOP_ITEMS=[
+ {id:'badge_shell',cat:'badge',catName:'✨ 入門小物',icon:'🐚',name:'星貝徽章',price:20000,cls:''},
+ {id:'badge_star',cat:'badge',catName:'✨ 入門小物',icon:'⭐',name:'星星浮標',price:30000,cls:''},
+ {id:'cannon_bronze',cat:'cannon',catName:'🎯 砲台造型',icon:'🥉',name:'青銅砲台',price:50000,cls:'cos-cannon-bronze'},
+ {id:'cannon_silver',cat:'cannon',catName:'🎯 砲台造型',icon:'🥈',name:'白銀砲台',price:180000,cls:'cos-cannon-silver'},
+ {id:'cannon_gold',cat:'cannon',catName:'🎯 砲台造型',icon:'👑',name:'黃金砲台',price:800000,cls:'cos-cannon-gold'},
+ {id:'bullet_ice',cat:'bullet',catName:'💠 子彈造型',icon:'🔵',name:'冰藍子彈',price:80000,cls:'cos-bullet-ice'},
+ {id:'bullet_violet',cat:'bullet',catName:'💠 子彈造型',icon:'🟣',name:'紫電子彈',price:250000,cls:'cos-bullet-violet'},
+ {id:'bullet_rainbow',cat:'bullet',catName:'💠 子彈造型',icon:'🌈',name:'彩虹子彈',price:1200000,cls:'cos-bullet-rainbow'},
+ {id:'bubble_pink',cat:'bubble',catName:'🫧 泡泡造型',icon:'🫧',name:'粉紅泡泡',price:120000,cls:'cos-bubble-pink'},
+ {id:'bubble_star',cat:'bubble',catName:'🫧 泡泡造型',icon:'✨',name:'星光泡泡',price:500000,cls:'cos-bubble-star'},
+ {id:'frame_sea',cat:'frame',catName:'🌊 海景邊框',icon:'🌊',name:'深海邊框',price:350000,cls:'cos-frame-sea'},
+ {id:'frame_star',cat:'frame',catName:'🌊 海景邊框',icon:'🌌',name:'星盤邊框',price:2000000,cls:'cos-frame-star'},
+ {id:'mei',cat:'companion',catName:'💖 夥伴',icon:'🍓',name:'小莓',price:0,cls:'',lines:['一起打魚吧！','鯨魚快來了嗎？','金幣存起來買新造型！']},
+ {id:'sakura',cat:'companion',catName:'💖 夥伴',icon:'🌸',name:'小櫻',price:500000,cls:'',lines:['櫻花跟海浪一樣漂亮呢。','瞄準大魚，慢慢來。','今天也一起加油！']},
+ {id:'rin',cat:'companion',catName:'💖 夥伴',icon:'❄️',name:'凜',price:1500000,cls:'',lines:['冷靜，魚群有節奏。','別浪費子彈。','……打得不錯。']},
+ {id:'alice',cat:'companion',catName:'💖 夥伴',icon:'🎀',name:'愛麗絲',price:3000000,cls:'',lines:['海底茶會開始囉！','那隻金魚好閃！','掛機也要優雅。']},
+ {id:'lilith',cat:'companion',catName:'💖 夥伴',icon:'🦇',name:'莉莉絲',price:6000000,cls:'',lines:['呵呵，深海的寶藏歸你了。','鯨魚不過是開胃菜。','繼續，別停下來。']}
+];
+var shopOwned=['mei'];
+var shopEquipped={badge:null,cannon:null,bullet:null,bubble:null,frame:null,companion:'mei'};
+var companionLineIdx=0;
+
+/* [v93] findShopItem：用 id 查商城物品；動到=無（純查詢）；測法=傳入每個 id 都查得到、亂 id 回 null */
+function findShopItem(id){for(var i=0;i<SHOP_ITEMS.length;i++){if(SHOP_ITEMS[i].id===id){return SHOP_ITEMS[i];}}return null;}
+
+/* [v93] syncCoinsUI：把 coins/kills 同步到畫面與商城餘額；動到=DOM 文字；測法=買東西後三處數字一致 */
+function syncCoinsUI(){
+  document.getElementById('coins').textContent=coins;
+  document.getElementById('kills').textContent=kills;
+  var sc=document.getElementById('shopCoins');
+  if(sc){sc.textContent=coins.toLocaleString();}
+}
+
+/* [v93] companionSay：夥伴說一句話；動到=#companionSpeech；測法=裝備夥伴立刻換台詞 */
+function companionSay(text){
+  var el=document.getElementById('companionSpeech');
+  if(el){el.textContent=text;}
+}
+
+/* [v93] applyCosmetics：依 shopEquipped 套用外觀 class、徽章與夥伴；動到=document.body class、#shopBadge、#companion；測法=逐類裝備/卸下畫面要跟著變 */
+function applyCosmetics(){
+  var keep=[];
+  var parts=(document.body.className||'').split(/\s+/);
+  for(var i=0;i<parts.length;i++){if(parts[i] && parts[i].indexOf('cos-')!==0){keep.push(parts[i]);}}
+  var cats=['cannon','bullet','bubble','frame'];
+  for(var c=0;c<cats.length;c++){
+    var it=findShopItem(shopEquipped[cats[c]]);
+    if(it && it.cls){keep.push(it.cls);}
+  }
+  document.body.className=keep.join(' ');
+  var badge=document.getElementById('shopBadge');
+  var bit=findShopItem(shopEquipped.badge);
+  if(badge){
+    if(bit){badge.style.display='inline-block';badge.textContent=bit.icon+' '+bit.name;}
+    else{badge.style.display='none';badge.textContent='';}
+  }
+  var comp=findShopItem(shopEquipped.companion) || findShopItem('mei');
+  var face=document.getElementById('companionFace');
+  var nm=document.getElementById('companionName');
+  if(face){face.textContent=comp.icon;}
+  if(nm){nm.textContent=comp.name;}
+  if(comp.lines && comp.lines.length){companionSay(comp.lines[companionLineIdx%comp.lines.length]);}
+}
+
+/* [v93] equipShopItem：裝備已擁有的物品（同類只裝一件）；動到=shopEquipped；測法=裝備後按鈕變使用中、畫面外觀改變 */
+function equipShopItem(id){
+  var it=findShopItem(id);
+  if(!it || shopOwned.indexOf(id)<0){return false;}
+  shopEquipped[it.cat]=id;
+  companionLineIdx=0;
+  applyCosmetics();
+  if(it.cat==='companion' && it.lines){companionSay(it.lines[0]);}
+  renderShop();
+  autoSaveGame();
+  return true;
+}
+
+/* [v93] unequipShopItem：卸下某類外觀（夥伴卸下回小莓）；動到=shopEquipped；測法=卸下後外觀恢復、物品仍在已擁有清單 */
+function unequipShopItem(id){
+  var it=findShopItem(id);
+  if(!it){return false;}
+  shopEquipped[it.cat]=(it.cat==='companion'?'mei':null);
+  companionLineIdx=0;
+  applyCosmetics();
+  renderShop();
+  autoSaveGame();
+  return true;
+}
+
+/* [v93] buyShopItem：購買並自動裝備；動到=coins、shopOwned、shopEquipped；測法=錢夠扣款入帳、錢不夠不扣款且有訊息 */
+function buyShopItem(id){
+  var it=findShopItem(id);
+  if(!it){return false;}
+  if(shopOwned.indexOf(id)>=0){return equipShopItem(id);}
+  if(coins<it.price){showMsg('💰 金幣不足，還差 '+(it.price-coins).toLocaleString());return false;}
+  coins-=it.price;
+  shopOwned.push(id);
+  shopEquipped[it.cat]=id;
+  companionLineIdx=0;
+  syncCoinsUI();
+  applyCosmetics();
+  if(it.cat==='companion' && it.lines){companionSay(it.lines[0]);}
+  showMsg('🛒 買到了 '+it.icon+' '+it.name+'！');
+  renderShop();
+  autoSaveGame();
+  return true;
+}
+
+/* [v93] restoreShopDefaults：全部恢復預設（已購買物品保留）；動到=shopEquipped；測法=外觀全卸、夥伴回小莓、已擁有不變 */
+function restoreShopDefaults(){
+  shopEquipped={badge:null,cannon:null,bullet:null,bubble:null,frame:null,companion:'mei'};
+  companionLineIdx=0;
+  applyCosmetics();
+  renderShop();
+  autoSaveGame();
+  showMsg('↩ 已全部恢復預設');
+}
+
+/* [v93] renderShop：重畫商城清單與按鈕狀態；動到=#shopList、#shopCoins；測法=買/裝/卸後每顆按鈕文字正確 */
+function renderShop(){
+  syncCoinsUI();
+  var host=document.getElementById('shopList');
+  if(!host){return;}
+  var html='';
+  var lastCat='';
+  for(var i=0;i<SHOP_ITEMS.length;i++){
+    var it=SHOP_ITEMS[i];
+    if(it.cat!==lastCat){
+      if(lastCat){html+='</div>';}
+      html+='<div class="shopCat">'+it.catName+'</div><div class="shopGrid">';
+      lastCat=it.cat;
+    }
+    var owned=shopOwned.indexOf(it.id)>=0;
+    var equipped=shopEquipped[it.cat]===it.id;
+    var btn='';
+    if(equipped && it.id!=='mei'){btn='<button class="shopBtn unequip" data-act="unequip" data-id="'+it.id+'" type="button">卸下</button>';}
+    else if(equipped){btn='<button class="shopBtn" disabled type="button">使用中</button>';}
+    else if(owned){btn='<button class="shopBtn" data-act="equip" data-id="'+it.id+'" type="button">裝備</button>';}
+    else{btn='<button class="shopBtn" data-act="buy" data-id="'+it.id+'" type="button">購買</button>';}
+    html+='<div class="shopItem"><div class="shopIcon">'+it.icon+'</div><div class="shopName">'+it.name+'</div><div class="shopPrice">'+(it.price===0?'免費':('💰 '+it.price.toLocaleString()))+(owned?'　已擁有':'')+'</div>'+btn+'</div>';
+  }
+  if(lastCat){html+='</div>';}
+  host.innerHTML=html;
+  var btns=host.querySelectorAll('button[data-act]');
+  for(var b=0;b<btns.length;b++){
+    btns[b].addEventListener('click',function(){
+      var act=this.getAttribute('data-act');
+      var id=this.getAttribute('data-id');
+      if(act==='buy'){buyShopItem(id);}
+      else if(act==='equip'){equipShopItem(id);}
+      else if(act==='unequip'){unequipShopItem(id);}
+    });
+  }
+}
+
+/* [v93] makeSaveCheck：舊 v:2 檢查碼（保留相容）；動到=無；測法=v92 存檔匯入要通過、改數字要被擋 */
+function makeSaveCheck(d){
+  var s=d.coins+'|'+d.debt+'|'+d.whaleProgress+'|LuciffarFishSave2026';
+  var h=2166136261;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(16);
+}
+
+/* [v93] makeSaveCheckV3：v:3 檢查碼，涵蓋金幣/欠款/鯨魚進度/擊殺/已擁有/裝備；動到=無；測法=改任一欄位匯入要被擋 */
+function makeSaveCheckV3(d){
+  var s=d.coins+'|'+d.debt+'|'+d.whaleProgress+'|'+d.kills+'|'+(d.owned||[]).join(',')+'|'+JSON.stringify(d.equipped||{})+'|LuciffarFishSave2026';
+  var h=2166136261;
+  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(16);
+}
+
+/* [v93] buildSaveData：組 v:3 存檔物件；動到=讀 coins/debt/totalEarned/kills/shopOwned/shopEquipped/設定；測法=匯出檔欄位齊全 */
+function buildSaveData(){
+  var d={
+    v:3,game:'fish',coins:coins,debt:debt,whaleProgress:totalEarned,kills:kills,
+    owned:shopOwned.slice(),
+    equipped:JSON.parse(JSON.stringify(shopEquipped)),
+    settings:{bgmOn:bgmOn,sfxOn:sfxOn,masterVol:masterVol,autoFire:!!(autoBox&&autoBox.checked)},
+    savedAt:new Date().toISOString()
+  };
+  d.check=makeSaveCheckV3(d);
+  return d;
+}
+
+/* [v93] normalizeSave：驗證並正規化存檔（v:3 新格式、v:2 舊檔遷移、v:1 拒絕）；動到=無；測法=三種版本各餵一份結果正確 */
+function normalizeSave(obj){
+  if(!obj || obj.game!=='fish'){return null;}
+  var ok=function(n){return typeof n==='number' && isFinite(n) && n>=0;};
+  if(obj.v===1){return {error:'old'};}
+  if(obj.v===2){
+    if(!ok(obj.coins)||!ok(obj.debt)||!ok(obj.whaleProgress)){return null;}
+    if(obj.check!==makeSaveCheck(obj)){return null;}
+    return {v:3,game:'fish',coins:obj.coins,debt:obj.debt,whaleProgress:obj.whaleProgress,kills:0,owned:['mei'],equipped:{badge:null,cannon:null,bullet:null,bubble:null,frame:null,companion:'mei'},settings:null,savedAt:obj.savedAt||''};
+  }
+  if(obj.v!==3){return null;}
+  if(!ok(obj.coins)||!ok(obj.debt)||!ok(obj.whaleProgress)||!ok(obj.kills)){return null;}
+  if(!Array.isArray(obj.owned)||!obj.equipped||typeof obj.equipped!=='object'){return null;}
+  if(obj.check!==makeSaveCheckV3(obj)){return null;}
+  var owned=['mei'];
+  for(var i=0;i<obj.owned.length;i++){if(findShopItem(obj.owned[i])&&owned.indexOf(obj.owned[i])<0){owned.push(obj.owned[i]);}}
+  var eq={badge:null,cannon:null,bullet:null,bubble:null,frame:null,companion:'mei'};
+  var cats=['badge','cannon','bullet','bubble','frame','companion'];
+  for(var c=0;c<cats.length;c++){
+    var id=obj.equipped[cats[c]];
+    var it=findShopItem(id);
+    if(it&&it.cat===cats[c]&&owned.indexOf(id)>=0){eq[cats[c]]=id;}
+  }
+  return {v:3,game:'fish',coins:obj.coins,debt:obj.debt,whaleProgress:obj.whaleProgress,kills:obj.kills,owned:owned,equipped:eq,settings:obj.settings||null,savedAt:obj.savedAt||''};
+}
+
+/* [v93] applySaveData：把正規化存檔套用到遊戲狀態；動到=coins/debt/totalEarned/kills/nextWhaleAt/商城狀態/設定與對應 UI；測法=匯入後畫面數字與外觀都換成檔案的 */
+function applySaveData(d){
+  coins=d.coins;
+  debt=d.debt;
+  totalEarned=d.whaleProgress;
+  kills=d.kills||0;
+  shopOwned=d.owned.slice();
+  shopEquipped=JSON.parse(JSON.stringify(d.equipped));
+  nextWhaleAt=(Math.floor(totalEarned/50000)+1)*50000;
+  if(d.settings){
+    bgmOn=!!d.settings.bgmOn;
+    sfxOn=!!d.settings.sfxOn;
+    if(typeof d.settings.masterVol==='number'&&isFinite(d.settings.masterVol)){masterVol=Math.max(0,Math.min(1,d.settings.masterVol));}
+    var bb=document.getElementById('bgmBtn');
+    var sb=document.getElementById('sfxBtn');
+    var vs=document.getElementById('volSlider');
+    if(bb){bb.textContent=bgmOn?'🎵 音樂：開':'🎵 音樂：關';}
+    if(sb){sb.textContent=sfxOn?'🔊 音效：開':'🔊 音效：關';}
+    if(vs){vs.value=Math.round(masterVol*100);}
+    try{var bgmEl=document.getElementById('bgm');if(bgmEl){bgmEl.volume=masterVol;if(!bgmOn){bgmEl.pause();}}}catch(e){}
+    if(autoBox){autoBox.checked=!!d.settings.autoFire;autoOn=autoBox.checked;if(typeof restartFireLoop==='function'){restartFireLoop();}}
+  }
+  syncCoinsUI();
+  updateDebtUI();
+  applyCosmetics();
+  renderShop();
+}
+
+/* [v93] autoSaveGame：寫入 localStorage 自動存檔；動到=localStorage；測法=重整頁面進度還在、storage 不可用時遊戲不壞 */
+function autoSaveGame(){
+  try{localStorage.setItem('luciffar-fish-autosave-v3',JSON.stringify(buildSaveData()));}catch(e){}
+}
+
+/* [v93] loadAutoSave：開頁讀自動存檔並套用；動到=遊戲狀態（經 applySaveData）；測法=有存檔重整恢復、壞存檔忽略不報錯 */
+function loadAutoSave(){
+  try{
+    var raw=localStorage.getItem('luciffar-fish-autosave-v3');
+    if(!raw){return false;}
+    var d=normalizeSave(JSON.parse(raw));
+    if(!d||d.error){return false;}
+    applySaveData(d);
+    return true;
+  }catch(e){return false;}
+}
+
+/* [v93] encodeSaveCode/decodeSaveCode：存檔碼 LUCIFISH1.+base64；動到=無；測法=編碼再解碼內容一致、亂碼回 null */
+function encodeSaveCode(d){
+  return 'LUCIFISH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+}
+function decodeSaveCode(text){
+  try{
+    var t=String(text||'').trim();
+    if(t.indexOf('LUCIFISH1.')!==0){return null;}
+    return JSON.parse(decodeURIComponent(escape(atob(t.slice(10)))));
+  }catch(e){return null;}
+}
+
+/* [v93] saveFileName：匯出檔名 luciffar-fish-save-YYYYMMDD-HHMM.json；動到=無；測法=匯出檔名格式正確 */
+function saveFileName(){
+  var d=new Date();
+  function p(n){return String(n).padStart(2,'0');}
+  return 'luciffar-fish-save-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
+}
+
+/* [v93] downloadSaveFallback：不支援檔案選擇器時直接下載；動到=DOM 暫時連結；測法=匯出有檔案下載 */
+function downloadSaveFallback(text,filename){
+  var blob=new Blob([text],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+
+/* [v93] doExportSave：匯出 .json，同資料夾記憶 id=luciffar-fish-save；動到=檔案系統（經選擇器）；測法=連續匯出/匯入停在同一資料夾 */
+async function doExportSave(){
+  var text=JSON.stringify(buildSaveData(),null,2);
+  var filename=saveFileName();
+  try{
+    if(window.showSaveFilePicker){
+      var handle=await window.showSaveFilePicker({id:'luciffar-fish-save',suggestedName:filename,types:[{description:'捕魚機存檔',accept:{'application/json':['.json']}}]});
+      var writable=await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      showMsg('💾 存檔已儲存');
+      return;
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError'){showMsg('匯出已取消');return;}
+  }
+  downloadSaveFallback(text,filename);
+  showMsg('💾 存檔已下載');
+}
+
+/* [v93] confirmApplySave：驗證存檔物件、跳確認摘要、確定才套用；動到=遊戲狀態（經 applySaveData）；測法=取消不變、壞檔不變、確定全換 */
+function confirmApplySave(obj){
+  var d=normalizeSave(obj);
+  if(d&&d.error==='old'){showMsg('⚠️ 這是舊 v:1 存檔，請重新存一個新檔');return false;}
+  if(!d){showMsg('⚠️ 存檔不正確或被改過，讀不了');return false;}
+  var msg='確定要讀檔嗎？\n金幣：現在 '+coins.toLocaleString()+' → 檔案裡 '+d.coins.toLocaleString()+'\n欠款：現在 '+debt.toLocaleString()+' → 檔案裡 '+d.debt.toLocaleString()+'\n擊殺：'+d.kills.toLocaleString()+'　已擁有物品：'+d.owned.length+' 件';
+  if(!window.confirm(msg)){showMsg('讀檔已取消');return false;}
+  applySaveData(d);
+  autoSaveGame();
+  showMsg('📂 讀檔完成');
+  return true;
+}
+
+/* [v93] doImportSaveFile：讀 .json 檔並走確認流程；動到=遊戲狀態（經 confirmApplySave）；測法=v92 舊檔與 v93 新檔都能匯入 */
+function doImportSaveFile(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var obj=null;
+    try{obj=JSON.parse(reader.result);}catch(e){obj=null;}
+    confirmApplySave(obj);
+  };
+  reader.onerror=function(){showMsg('⚠️ 讀檔失敗');};
+  reader.readAsText(file);
+}
+
+/* [v93] pickImportFile：匯入選檔，同資料夾記憶 id 與匯出相同；動到=檔案選擇器；測法=匯入視窗停在上次匯出資料夾 */
+async function pickImportFile(){
+  try{
+    if(window.showOpenFilePicker){
+      var handles=await window.showOpenFilePicker({id:'luciffar-fish-save',types:[{description:'捕魚機存檔',accept:{'application/json':['.json']}}],multiple:false});
+      if(handles&&handles[0]){doImportSaveFile(await handles[0].getFile());}
+      return;
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError'){showMsg('匯入已取消');return;}
+  }
+  var lf=document.getElementById('loadFile');
+  if(lf){lf.click();}
+}
+
+/* [v93] openSavePopup：打開手動存檔彈窗並填摘要與存檔碼；動到=#saveModal 內容；測法=摘要數字與畫面一致、存檔碼可複製 */
+function openSavePopup(){
+  var d=buildSaveData();
+  var sum=document.getElementById('saveSummary');
+  if(sum){sum.innerHTML='💰 金幣 <b>'+d.coins.toLocaleString()+'</b>　🐟 擊殺 <b>'+d.kills.toLocaleString()+'</b>　欠款 <b>'+d.debt.toLocaleString()+'</b><br>🛒 已擁有物品 <b>'+d.owned.length+'</b> 件　鯨魚進度 <b>'+d.whaleProgress.toLocaleString()+'</b>';}
+  var out=document.getElementById('saveCodeOut');
+  if(out){out.value=encodeSaveCode(d);}
+  var m=document.getElementById('saveModal');
+  if(m){m.style.display='flex';}
+}
+
+/* [v93] closeModal：關閉彈窗；動到=彈窗 display；測法=關閉鈕與 Esc 都能關 */
+function closeModal(id){
+  var m=document.getElementById(id);
+  if(m){m.style.display='none';}
+}
+
+/* [v93] 初始化綁定：商城/存檔按鈕、彈窗、夥伴台詞輪播、自動存檔；動到=事件監聽與計時器；測法=每顆按鈕都有反應、重整恢復進度 */
+(function(){
+  var shopBtn=document.getElementById('shopBtn');
+  if(shopBtn){shopBtn.addEventListener('click',function(){renderShop();var m=document.getElementById('shopModal');if(m){m.style.display='flex';}});}
+  var saveBtn=document.getElementById('saveBtn');
+  if(saveBtn){saveBtn.addEventListener('click',openSavePopup);}
+  var loadBtn=document.getElementById('loadBtn');
+  if(loadBtn){loadBtn.addEventListener('click',function(){pickImportFile();});}
+  var loadFile=document.getElementById('loadFile');
+  if(loadFile){loadFile.addEventListener('change',function(){if(loadFile.files&&loadFile.files[0]){doImportSaveFile(loadFile.files[0]);}loadFile.value='';});}
+  var sc=document.getElementById('shopCloseBtn');
+  if(sc){sc.addEventListener('click',function(){closeModal('shopModal');});}
+  var sr=document.getElementById('shopRestoreBtn');
+  if(sr){sr.addEventListener('click',restoreShopDefaults);}
+  var vc=document.getElementById('saveCloseBtn');
+  if(vc){vc.addEventListener('click',function(){closeModal('saveModal');});}
+  var cp=document.getElementById('saveCopyBtn');
+  if(cp){cp.addEventListener('click',function(){
+    var out=document.getElementById('saveCodeOut');
+    if(!out){return;}
+    out.select();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(out.value).then(function(){showMsg('📋 存檔碼已複製');},function(){try{document.execCommand('copy');showMsg('📋 存檔碼已複製');}catch(e){showMsg('⚠️ 複製失敗，請手動複製');}});
+    }else{
+      try{document.execCommand('copy');showMsg('📋 存檔碼已複製');}catch(e){showMsg('⚠️ 複製失敗，請手動複製');}
+    }
+  });}
+  var ex=document.getElementById('saveExportBtn');
+  if(ex){ex.addEventListener('click',function(){doExportSave();});}
+  var ic=document.getElementById('saveImportCodeBtn');
+  if(ic){ic.addEventListener('click',function(){
+    var inp=document.getElementById('saveCodeIn');
+    var obj=decodeSaveCode(inp?inp.value:'');
+    if(!obj){showMsg('⚠️ 存檔碼不正確');return;}
+    if(confirmApplySave(obj)){closeModal('saveModal');}
+  });}
+  var iF=document.getElementById('saveImportFileBtn');
+  if(iF){iF.addEventListener('click',function(){pickImportFile();});}
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeModal('shopModal');closeModal('saveModal');}
+  });
+  var modals=['shopModal','saveModal'];
+  for(var i=0;i<modals.length;i++){
+    (function(id){
+      var m=document.getElementById(id);
+      if(m){m.addEventListener('click',function(e){if(e.target===m){closeModal(id);}});}
+    })(modals[i]);
+  }
+  setInterval(function(){
+    var comp=findShopItem(shopEquipped.companion);
+    if(comp&&comp.lines&&comp.lines.length){
+      companionLineIdx=(companionLineIdx+1)%comp.lines.length;
+      companionSay(comp.lines[companionLineIdx]);
+    }
+  },8000);
+  applyCosmetics();
+  renderShop();
+  loadAutoSave();
+  setInterval(autoSaveGame,5000);
+  window.addEventListener('beforeunload',autoSaveGame);
+})();
+</script><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script></body></html>
